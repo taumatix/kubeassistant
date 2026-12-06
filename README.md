@@ -1,7 +1,7 @@
 # kubeassistant
 
-> **Beta.** It works and is tested against a real Home Assistant and a real API server, but it
-> has had little use outside its own test suites. The CRDs are `v1`; until 1.0 a change that
+> **Beta.** Its test suites run against a real Home Assistant and a real API server, but it
+> has had little use outside them. The CRDs are `v1`; until 1.0 a change that
 > cannot be additive is named in the [CHANGELOG](CHANGELOG.md). See [Stability](#stability).
 > Documentation: <https://kubeassistant.taumatix.dev>.
 
@@ -612,8 +612,6 @@ To iterate, `make integration-up`, then run `go test -tags integration
 onboarded only once, so bring it down and up again between runs.
 
 ## Known limitations
-
-These are real and current, not hypothetical.
 
 **List elements cannot be addressed.** `.spec.template.spec.containers[0].image`
 is rejected by the API server.
