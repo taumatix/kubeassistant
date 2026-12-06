@@ -1,0 +1,11 @@
+# Home Assistant for the mirroring end-to-end test.
+#
+# The demo integration registers real devices (lights, switches, covers, sensors)
+# in the device registry, and its entities answer service calls, so the test can
+# mirror devices and control them without any hardware or broker.
+default_config:
+
+demo:
+
+logger:
+  default: warning

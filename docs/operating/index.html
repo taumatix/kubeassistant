@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Operating · kubeassistant</title>
+  <meta name="description" content="Flags, TLS, leader election and the broker.">
+  <link rel="canonical" href="https://kubeassistant.taumatix.dev/operating/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="Operating">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://kubeassistant.taumatix.dev/operating/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      kubeassistant <small>beta · by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/install/">Install</a>
+      <a href="/bindings/">Bindings</a>
+      <a href="/mirroring/">Mirroring</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/kubeassistant">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="hero compact"><div class="wrap">
+  <div class="crumbs"><a href="/">kubeassistant</a></div>
+  <h1>Operating</h1>
+  <p class="lede">Flags, TLS, leader election and the broker.</p>
+</div></div>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation">
+  <details open>
+    <summary>Documentation</summary>
+    <ul>
+      <li><a href="/install/">Install</a></li>
+      <li><a href="/bindings/">Device bindings</a></li>
+      <li><a href="/security/">Security</a></li>
+      <li><a href="/mirroring/">Mirroring</a></li>
+      <li><a href="/operating/" aria-current="page">Operating</a></li>
+      <li><a href="/stability/">Beta and stability</a></li>
+    </ul>
+  </details>
+</aside>
+  <div class="content">
+    <p class="status status-beta"><b>Beta.</b> The CRDs are <code>v1</code>, but until 1.0 a change that cannot be additive is named in the <a href="https://github.com/taumatix/kubeassistant/blob/main/CHANGELOG.md">changelog</a>. <a href="/stability/">What that means</a>.</p>
+    <h2 id="flags">Flags</h2>
+    <table>
+      <thead><tr><th>Flag</th><th>Default</th><th></th></tr></thead>
+      <tbody>
+        <tr><td><code>--broker</code></td><td><code>tcp://localhost:1883</code></td><td><code>tcp://</code> or <code>mqtt://</code>; <code>mqtts://</code>, <code>ssl://</code> or <code>tls://</code> for TLS. Credentials in the URL are refused.</td></tr>
+        <tr><td><code>--broker-username</code></td><td><code>$KUBEASSISTANT_BROKER_USERNAME</code></td><td>Username for both connections.</td></tr>
+        <tr><td><code>--broker-password-file</code></td><td></td><td>File holding the password, read on every connect, so a rotated Secret mounted as a volume applies at the next reconnect.</td></tr>
+        <tr><td><code>--broker-ca-file</code></td><td></td><td>PEM CAs to trust for a TLS broker, besides the system's.</td></tr>
+        <tr><td><code>--client-id</code></td><td><code>kubeassistant</code></td><td>The read connection is <code>&lt;client-id&gt;-reader</code>.</td></tr>
+        <tr><td><code>--discovery-prefix</code></td><td><code>homeassistant</code></td><td></td></tr>
+        <tr><td><code>--leader-elect</code></td><td><code>false</code> (<code>true</code> in the manifest)</td><td>One replica leads; only it connects to the broker.</td></tr>
+        <tr><td><code>--leader-election-namespace</code></td><td>the pod's</td><td>Needed when running outside a cluster with <code>--leader-elect</code>.</td></tr>
+        <tr><td><code>--sweep-settle</code>, <code>--sweep-allow-empty</code></td><td><code>3s</code>, <code>false</code></td><td>The orphan sweep, below.</td></tr>
+        <tr><td><code>--metrics-bind-address</code>, <code>--health-probe-bind-address</code></td><td><code>:8080</code>, <code>:8081</code></td><td><code>/healthz</code> and <code>/readyz</code> are on the probe address.</td></tr>
+        <tr><td><code>--ha-url</code>, <code>--ha-token-file</code>, <code>--ha-control</code>, <code>--ha-sync-interval</code></td><td>unset, unset, <code>false</code>, <code>5s</code></td><td><a href="/mirroring/">Mirroring</a>; it runs only when <code>--ha-url</code> is set, and on the leader only.</td></tr>
+      </tbody>
+    </table>
+    <p>The password can also come from <code>$KUBEASSISTANT_BROKER_PASSWORD</code>, which is how the shipped Deployment passes the Secret; giving both sources is an error. There is no flag for the password itself, because a flag's value is visible in the pod spec and the process list. An environment variable is read at start, so a rotated Secret needs a restart; mount the Secret as a volume and use <code>--broker-password-file</code> if it should not.</p>
+
+    <h2 id="tls">TLS</h2>
+    <p>A <code>mqtts://</code> broker with a publicly trusted certificate needs nothing more. For a private CA, mount the CA bundle and pass <code>--broker-ca-file</code>. homeassistant-go v1.0.0 takes no TLS configuration, so the operator adds the file to the process's system trust store (<code>SSL_CERT_FILE</code>) before connecting, and both connections trust exactly the same authorities. <b>Client certificates (mutual TLS) are not supported yet</b> (see the <a href="https://github.com/taumatix/kubeassistant/blob/main/ROADMAP.md">roadmap</a>).</p>
+
+    <h2 id="leader">Leader election</h2>
+    <p>With <code>--leader-elect</code>, replicas compete for the Lease <code>kubeassistant.taumatix.dev</code> in the operator's namespace. Only the leader connects to the broker, publishes, takes commands and sweeps. A standby holds no connection, so it cannot publish <code>online</code> or <code>offline</code> over the leader, and has no Last Will to fire if it dies. On a clean stop the leader reports <code>offline</code>, disconnects, then releases the Lease, and a standby takes over at once and reports <code>online</code>. If the leader is killed, the broker publishes its Last Will (<code>offline</code>) and a standby takes over once the Lease expires (15 seconds by default).</p>
+
+    <h2 id="sweep">The orphan sweep</h2>
+    <p>At startup the orphan sweep clears retained discovery configs that kubeassistant published and that no binding's <code>status.devices</code> accounts for. It refuses to run when no bindings exist at all, which usually means an unsynced cache; <code>--sweep-allow-empty</code> says the cluster really is empty.</p>
+
+    <h2 id="broker">Broker access</h2>
+    <p>The operator holds two broker connections: it publishes as <code>&lt;client-id&gt;</code> and subscribes as <code>&lt;client-id&gt;-reader</code>, both with the same credentials, so a broker access list has to admit both. homeassistant-go drops the oldest message when a subscription's queue of 256 is full, which a burst of retained configs fills on a small CPU limit; the subscribing connection holds messages back instead. Commands arrive on <code>kubeassistant/+/+/set</code> and <code>kubeassistant/+/+/+/set</code>.</p>
+    <p>Everything published is retained on the broker. When the publishing connection drops without a clean disconnect, the broker publishes the operator's Last Will and Home Assistant shows every entity unavailable; when it comes back, the operator reports itself online and republishes every binding's configs, states and availability, so a broker restarted without persistence is repopulated.</p>
+
+  </div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. Beta software. Not affiliated with Home Assistant or the Open Home Foundation.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/kubeassistant">Source</a>
+      <a href="https://github.com/taumatix/kubeassistant/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/kubeassistant/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/kubeassistant/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

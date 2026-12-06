@@ -1,0 +1,14 @@
+# Leader election holds a Lease in the operator's own namespace. Namespaced,
+# so the operator cannot take over another controller's lease.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kubeassistant-leader-election
+  namespace: kubeassistant
+rules:
+- apiGroups: [coordination.k8s.io]
+  resources: [leases]
+  verbs: [get, list, watch, create, update, patch, delete]
+- apiGroups: [""]
+  resources: [events]
+  verbs: [create, patch]

@@ -1,0 +1,10 @@
+# Every file `make generate` writes to bases/. test/manifests fails when one
+# is missing here.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- bases/kubeassistant.taumatix.dev_devicebindings.yaml
+- bases/kubeassistant.taumatix.dev_clusterdevicebindings.yaml
+- bases/kubeassistant.taumatix.dev_homeassistantmirrors.yaml
+- bases/kubeassistant.taumatix.dev_homeassistantdevices.yaml
+- bases/kubeassistant.taumatix.dev_homeassistantentitybindings.yaml

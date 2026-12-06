@@ -1,0 +1,79 @@
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: kubeassistant
+rules:
+- apiGroups:
+  - ""
+  resources:
+  - namespaces
+  verbs:
+  - get
+  - list
+  - watch
+- apiGroups:
+  - ""
+  - events.k8s.io
+  resources:
+  - events
+  verbs:
+  - create
+  - patch
+- apiGroups:
+  - authorization.k8s.io
+  resources:
+  - selfsubjectaccessreviews
+  verbs:
+  - create
+- apiGroups:
+  - kubeassistant.taumatix.dev
+  resources:
+  - clusterdevicebindings
+  - devicebindings
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - patch
+  - update
+  - watch
+- apiGroups:
+  - kubeassistant.taumatix.dev
+  resources:
+  - clusterdevicebindings/finalizers
+  - devicebindings/finalizers
+  verbs:
+  - update
+- apiGroups:
+  - kubeassistant.taumatix.dev
+  resources:
+  - clusterdevicebindings/status
+  - devicebindings/status
+  - homeassistantdevices/status
+  - homeassistantentitybindings/status
+  - homeassistantmirrors/status
+  verbs:
+  - get
+  - patch
+  - update
+- apiGroups:
+  - kubeassistant.taumatix.dev
+  resources:
+  - homeassistantdevices
+  verbs:
+  - create
+  - delete
+  - get
+  - list
+  - watch
+- apiGroups:
+  - kubeassistant.taumatix.dev
+  resources:
+  - homeassistantentitybindings
+  - homeassistantmirrors
+  verbs:
+  - get
+  - list
+  - watch

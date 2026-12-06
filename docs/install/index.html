@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install · kubeassistant</title>
+  <meta name="description" content="Run the operator from the public image, with or without mirroring.">
+  <link rel="canonical" href="https://kubeassistant.taumatix.dev/install/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="Install">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://kubeassistant.taumatix.dev/install/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      kubeassistant <small>beta · by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/install/">Install</a>
+      <a href="/bindings/">Bindings</a>
+      <a href="/mirroring/">Mirroring</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/kubeassistant">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="hero compact"><div class="wrap">
+  <div class="crumbs"><a href="/">kubeassistant</a></div>
+  <h1>Install</h1>
+  <p class="lede">Run the operator from the public image, with or without mirroring.</p>
+</div></div>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation">
+  <details open>
+    <summary>Documentation</summary>
+    <ul>
+      <li><a href="/install/" aria-current="page">Install</a></li>
+      <li><a href="/bindings/">Device bindings</a></li>
+      <li><a href="/security/">Security</a></li>
+      <li><a href="/mirroring/">Mirroring</a></li>
+      <li><a href="/operating/">Operating</a></li>
+      <li><a href="/stability/">Beta and stability</a></li>
+    </ul>
+  </details>
+</aside>
+  <div class="content">
+    <p class="status status-beta"><b>Beta.</b> The CRDs are <code>v1</code>, but until 1.0 a change that cannot be additive is named in the <a href="https://github.com/taumatix/kubeassistant/blob/main/CHANGELOG.md">changelog</a>. <a href="/stability/">What that means</a>.</p>
+    <h2 id="what-you-get">What it installs</h2>
+    <p><code>config/default</code> installs the operator into the namespace <code>kubeassistant</code>: the CRDs, a ServiceAccount, the ClusterRole and its binding, a Role for the leader election Lease, a two-replica Deployment of <code>ghcr.io/taumatix/kubeassistant:v0.1.0</code>, and a PodDisruptionBudget that keeps one replica up through a node drain. The pod runs non-root, with a read-only root filesystem, every capability dropped and the <code>RuntimeDefault</code> seccomp profile; the namespace enforces the <code>restricted</code> Pod Security profile. Logs are JSON; <code>--zap-devel</code> switches to readable text.</p>
+    <p>The image is public and built for <code>linux/amd64</code> and <code>linux/arm64</code>:</p>
+<pre><code>docker pull ghcr.io/taumatix/kubeassistant:v0.1.0</code></pre>
+    <p>You need an MQTT broker that Home Assistant's <a href="https://www.home-assistant.io/integrations/mqtt/">MQTT integration</a> is connected to. The operator publishes Home Assistant's discovery messages to it.</p>
+
+    <h2 id="steps">Steps</h2>
+    <p><b>1.</b> Create the namespace and, if the broker needs them, the broker credentials. The broker Secret is optional: without it the operator connects anonymously.</p>
+<pre><code>kubectl create namespace kubeassistant
+kubectl -n kubeassistant create secret generic kubeassistant-broker \
+    --from-literal=username=kubeassistant --from-file=password=./broker-password</code></pre>
+    <p><b>2.</b> Write an overlay that points at your broker. <code>args/1</code> is <code>--broker</code>; <code>args/0</code> is <code>--leader-elect</code>. Use <code>config/mirror</code> instead of <code>config/default</code> to turn <a href="/mirroring/">mirroring</a> on.</p>
+<pre><code># my-kubeassistant/kustomization.yaml
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- https://github.com/taumatix/kubeassistant//config/default?ref=v0.1.0
+patches:
+- target: {kind: Deployment, name: kubeassistant}
+  patch: |-
+    - op: replace
+      path: /spec/template/spec/containers/0/args/1
+      value: --broker=mqtts://mosquitto.example:8883</code></pre>
+    <p><b>3.</b> Install, then grant the kinds you want to expose (see <a href="/security/">Security</a>). The sample grants Deployments in the namespace <code>home</code>:</p>
+<pre><code>kubectl apply --server-side -k my-kubeassistant
+kubectl apply --server-side -f https://raw.githubusercontent.com/taumatix/kubeassistant/v0.1.0/config/samples/target_rbac.yaml</code></pre>
+    <p><b>4.</b> Create a <a href="/bindings/">binding</a>. <code>config/samples/devicebinding.yaml</code> binds Deployments labelled <code>tier: media</code> in the namespace <code>home</code>.</p>
+
+    <h2 id="from-source">Running from a checkout</h2>
+<pre><code>kubectl apply --server-side -k config/crd
+go run ./cmd/kubeassistant --broker tcp://mosquitto:1883</code></pre>
+    <p>The <a href="/operating/">flags</a> are listed under Operating.</p>
+
+  </div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. Beta software. Not affiliated with Home Assistant or the Open Home Foundation.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/kubeassistant">Source</a>
+      <a href="https://github.com/taumatix/kubeassistant/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/kubeassistant/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/kubeassistant/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

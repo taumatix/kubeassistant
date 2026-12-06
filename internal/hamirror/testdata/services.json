@@ -1,0 +1,739 @@
+{
+  "ai_task": {
+    "clear_images": [
+      "days"
+    ],
+    "evaluate": [
+      "attachments",
+      "entity_id",
+      "questions",
+      "state",
+      "task_name"
+    ],
+    "generate_data": [
+      "attachments",
+      "entity_id",
+      "instructions",
+      "structure",
+      "task_name"
+    ],
+    "generate_image": [
+      "attachments",
+      "entity_id",
+      "instructions",
+      "task_name"
+    ]
+  },
+  "alarm_control_panel": {
+    "alarm_arm_away": [
+      "code"
+    ],
+    "alarm_arm_custom_bypass": [
+      "code"
+    ],
+    "alarm_arm_home": [
+      "code"
+    ],
+    "alarm_arm_night": [
+      "code"
+    ],
+    "alarm_arm_vacation": [
+      "code"
+    ],
+    "alarm_disarm": [
+      "code"
+    ],
+    "alarm_trigger": [
+      "code"
+    ]
+  },
+  "assist_satellite": {
+    "announce": [
+      "media_id",
+      "message",
+      "preannounce",
+      "preannounce_media_id"
+    ],
+    "ask_question": [
+      "answers",
+      "entity_id",
+      "preannounce",
+      "preannounce_media_id",
+      "question",
+      "question_media_id"
+    ],
+    "start_conversation": [
+      "extra_system_prompt",
+      "preannounce",
+      "preannounce_media_id",
+      "start_media_id",
+      "start_message"
+    ]
+  },
+  "automation": {
+    "reload": [],
+    "toggle": [],
+    "trigger": [
+      "skip_condition"
+    ],
+    "turn_off": [
+      "stop_actions"
+    ],
+    "turn_on": []
+  },
+  "backup": {
+    "create": [],
+    "create_automatic": []
+  },
+  "button": {
+    "press": []
+  },
+  "calendar": {
+    "create_event": [
+      "description",
+      "end_date",
+      "end_date_time",
+      "in",
+      "location",
+      "start_date",
+      "start_date_time",
+      "summary"
+    ],
+    "get_events": [
+      "duration",
+      "end_date_time",
+      "start_date_time"
+    ]
+  },
+  "camera": {
+    "disable_motion_detection": [],
+    "enable_motion_detection": [],
+    "play_stream": [
+      "format",
+      "media_player"
+    ],
+    "record": [
+      "duration",
+      "filename",
+      "lookback"
+    ],
+    "snapshot": [
+      "filename"
+    ],
+    "turn_off": [],
+    "turn_on": []
+  },
+  "climate": {
+    "set_fan_mode": [
+      "fan_mode"
+    ],
+    "set_humidity": [
+      "humidity"
+    ],
+    "set_hvac_mode": [
+      "hvac_mode"
+    ],
+    "set_preset_mode": [
+      "preset_mode"
+    ],
+    "set_swing_horizontal_mode": [
+      "swing_horizontal_mode"
+    ],
+    "set_swing_mode": [
+      "swing_mode"
+    ],
+    "set_temperature": [
+      "hvac_mode",
+      "temperature",
+      "temperature_range"
+    ],
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": []
+  },
+  "cloud": {
+    "remote_connect": [],
+    "remote_disconnect": []
+  },
+  "conversation": {
+    "process": [
+      "agent_id",
+      "conversation_id",
+      "language",
+      "text"
+    ],
+    "reload": [
+      "agent_id",
+      "language"
+    ]
+  },
+  "counter": {
+    "decrement": [],
+    "increment": [],
+    "reset": [],
+    "set_value": [
+      "value"
+    ]
+  },
+  "cover": {
+    "close_cover": [
+      "speed"
+    ],
+    "close_cover_tilt": [],
+    "open_cover": [
+      "speed"
+    ],
+    "open_cover_tilt": [],
+    "set_cover_position": [
+      "position",
+      "speed"
+    ],
+    "set_cover_tilt_position": [
+      "tilt_position"
+    ],
+    "stop_cover": [],
+    "stop_cover_tilt": [],
+    "toggle": [],
+    "toggle_cover_tilt": []
+  },
+  "date": {
+    "set_value": [
+      "date"
+    ]
+  },
+  "datetime": {
+    "set_value": [
+      "datetime"
+    ]
+  },
+  "demo": {
+    "randomize_device_tracker_data": []
+  },
+  "device_tracker": {
+    "see": [
+      "battery",
+      "dev_id",
+      "gps",
+      "gps_accuracy",
+      "host_name",
+      "location_name",
+      "mac"
+    ]
+  },
+  "fan": {
+    "decrease_speed": [
+      "additional_fields"
+    ],
+    "increase_speed": [
+      "additional_fields"
+    ],
+    "oscillate": [
+      "oscillating"
+    ],
+    "set_direction": [
+      "direction"
+    ],
+    "set_percentage": [
+      "percentage"
+    ],
+    "set_preset_mode": [
+      "preset_mode"
+    ],
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": [
+      "percentage",
+      "preset_mode"
+    ]
+  },
+  "ffmpeg": {
+    "restart": [
+      "entity_id"
+    ],
+    "start": [
+      "entity_id"
+    ],
+    "stop": [
+      "entity_id"
+    ]
+  },
+  "file": {
+    "read_file": [
+      "file_encoding",
+      "file_name"
+    ]
+  },
+  "frontend": {
+    "reload_themes": [],
+    "set_theme": [
+      "name",
+      "name_dark"
+    ]
+  },
+  "group": {
+    "reload": [],
+    "remove": [
+      "object_id"
+    ],
+    "set": [
+      "add_entities",
+      "all",
+      "entities",
+      "icon",
+      "name",
+      "object_id",
+      "remove_entities"
+    ]
+  },
+  "homeassistant": {
+    "check_config": [],
+    "reload_all": [],
+    "reload_config_entry": [
+      "entry_id"
+    ],
+    "reload_core_config": [],
+    "reload_custom_templates": [],
+    "restart": [],
+    "save_persistent_states": [],
+    "set_location": [
+      "elevation",
+      "latitude",
+      "longitude"
+    ],
+    "stop": [],
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": [],
+    "update_entity": [
+      "entity_id"
+    ]
+  },
+  "humidifier": {
+    "set_humidity": [
+      "humidity"
+    ],
+    "set_mode": [
+      "mode"
+    ],
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": []
+  },
+  "image": {
+    "snapshot": [
+      "filename"
+    ]
+  },
+  "image_processing": {
+    "scan": []
+  },
+  "input_boolean": {
+    "reload": [],
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": []
+  },
+  "input_button": {
+    "press": [],
+    "reload": []
+  },
+  "input_datetime": {
+    "reload": [],
+    "set_datetime": [
+      "date",
+      "datetime",
+      "time",
+      "timestamp"
+    ]
+  },
+  "input_number": {
+    "decrement": [],
+    "increment": [],
+    "reload": [],
+    "set_value": [
+      "value"
+    ]
+  },
+  "input_select": {
+    "reload": [],
+    "select_first": [],
+    "select_last": [],
+    "select_next": [
+      "cycle"
+    ],
+    "select_option": [
+      "option"
+    ],
+    "select_previous": [
+      "cycle"
+    ],
+    "set_options": [
+      "options"
+    ]
+  },
+  "input_text": {
+    "reload": [],
+    "set_value": [
+      "value"
+    ]
+  },
+  "lawn_mower": {
+    "dock": [],
+    "pause": [],
+    "start_mowing": [],
+    "stop": []
+  },
+  "light": {
+    "toggle": [
+      "additional_fields",
+      "brightness_pct",
+      "color_temp_kelvin",
+      "effect",
+      "rgb_color",
+      "transition"
+    ],
+    "turn_off": [
+      "additional_fields",
+      "transition"
+    ],
+    "turn_on": [
+      "additional_fields",
+      "brightness_pct",
+      "brightness_step_pct",
+      "color_temp_kelvin",
+      "effect",
+      "rgb_color",
+      "transition"
+    ]
+  },
+  "lock": {
+    "lock": [
+      "code"
+    ],
+    "open": [
+      "code"
+    ],
+    "unlock": [
+      "code"
+    ]
+  },
+  "logbook": {
+    "log": [
+      "domain",
+      "entity_id",
+      "message",
+      "name"
+    ]
+  },
+  "logger": {
+    "set_default_level": [
+      "level"
+    ],
+    "set_level": []
+  },
+  "lovelace": {
+    "reload_resources": []
+  },
+  "media_player": {
+    "browse_media": [
+      "media_content_id",
+      "media_content_type"
+    ],
+    "clear_playlist": [],
+    "join": [
+      "group_members"
+    ],
+    "media_next_track": [],
+    "media_pause": [],
+    "media_play": [],
+    "media_play_pause": [],
+    "media_previous_track": [],
+    "media_seek": [
+      "seek_position"
+    ],
+    "media_stop": [],
+    "play_media": [
+      "announce",
+      "enqueue",
+      "media"
+    ],
+    "repeat_set": [
+      "repeat"
+    ],
+    "search_media": [
+      "media_content_id",
+      "media_content_type",
+      "media_filter_classes",
+      "search_query"
+    ],
+    "select_sound_mode": [
+      "sound_mode"
+    ],
+    "select_source": [
+      "source"
+    ],
+    "shuffle_set": [
+      "shuffle"
+    ],
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": [],
+    "unjoin": [],
+    "volume_down": [],
+    "volume_mute": [
+      "is_volume_muted"
+    ],
+    "volume_set": [
+      "volume_level"
+    ],
+    "volume_up": []
+  },
+  "notify": {
+    "notify": [
+      "data",
+      "message",
+      "target",
+      "title"
+    ],
+    "persistent_notification": [
+      "data",
+      "message",
+      "title"
+    ],
+    "send_message": [
+      "message",
+      "title"
+    ]
+  },
+  "number": {
+    "set_value": [
+      "value"
+    ]
+  },
+  "persistent_notification": {
+    "create": [
+      "message",
+      "notification_id",
+      "title"
+    ],
+    "dismiss": [
+      "notification_id"
+    ],
+    "dismiss_all": []
+  },
+  "person": {
+    "reload": []
+  },
+  "recorder": {
+    "disable": [],
+    "enable": [],
+    "get_statistics": [
+      "end_time",
+      "period",
+      "start_time",
+      "statistic_ids",
+      "types",
+      "units"
+    ],
+    "purge": [
+      "apply_filter",
+      "keep_days",
+      "repack"
+    ],
+    "purge_entities": [
+      "domains",
+      "entity_globs",
+      "entity_id",
+      "keep_days"
+    ]
+  },
+  "remote": {
+    "delete_command": [
+      "command",
+      "device"
+    ],
+    "learn_command": [
+      "alternative",
+      "command",
+      "command_type",
+      "device",
+      "timeout"
+    ],
+    "send_command": [
+      "command",
+      "delay_secs",
+      "device",
+      "hold_secs",
+      "num_repeats"
+    ],
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": [
+      "activity"
+    ]
+  },
+  "scene": {
+    "apply": [
+      "entities",
+      "transition"
+    ],
+    "create": [
+      "entities",
+      "scene_id",
+      "snapshot_entities"
+    ],
+    "delete": [],
+    "reload": [],
+    "turn_on": [
+      "transition"
+    ]
+  },
+  "schedule": {
+    "get_schedule": [],
+    "reload": []
+  },
+  "script": {
+    "reload": [],
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": []
+  },
+  "select": {
+    "select_first": [],
+    "select_last": [],
+    "select_next": [
+      "cycle"
+    ],
+    "select_option": [
+      "option"
+    ],
+    "select_previous": [
+      "cycle"
+    ]
+  },
+  "siren": {
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": [
+      "duration",
+      "tone",
+      "volume_level"
+    ]
+  },
+  "switch": {
+    "toggle": [],
+    "turn_off": [],
+    "turn_on": []
+  },
+  "system_log": {
+    "clear": [],
+    "write": [
+      "level",
+      "logger",
+      "message"
+    ]
+  },
+  "text": {
+    "set_value": [
+      "value"
+    ]
+  },
+  "time": {
+    "set_value": [
+      "time"
+    ]
+  },
+  "timer": {
+    "cancel": [],
+    "change": [
+      "duration"
+    ],
+    "finish": [],
+    "pause": [],
+    "reload": [],
+    "start": [
+      "duration"
+    ]
+  },
+  "tts": {
+    "clear_cache": [],
+    "cloud_say": [
+      "cache",
+      "entity_id",
+      "language",
+      "message",
+      "options"
+    ],
+    "demo_say": [
+      "cache",
+      "entity_id",
+      "language",
+      "message",
+      "options"
+    ],
+    "speak": [
+      "cache",
+      "language",
+      "media_player_entity_id",
+      "message",
+      "options"
+    ]
+  },
+  "update": {
+    "clear_skipped": [],
+    "install": [
+      "backup",
+      "version"
+    ],
+    "skip": []
+  },
+  "vacuum": {
+    "clean_area": [
+      "cleaning_area_id"
+    ],
+    "clean_spot": [],
+    "locate": [],
+    "pause": [],
+    "return_to_base": [],
+    "send_command": [
+      "command",
+      "params"
+    ],
+    "set_fan_speed": [
+      "fan_speed"
+    ],
+    "start": [],
+    "stop": []
+  },
+  "valve": {
+    "close_valve": [],
+    "open_valve": [],
+    "set_valve_position": [
+      "position"
+    ],
+    "stop_valve": [],
+    "toggle": []
+  },
+  "water_heater": {
+    "set_away_mode": [
+      "away_mode"
+    ],
+    "set_operation_mode": [
+      "operation_mode"
+    ],
+    "set_temperature": [
+      "operation_mode",
+      "temperature"
+    ],
+    "turn_off": [],
+    "turn_on": []
+  },
+  "weather": {
+    "get_forecasts": [
+      "type"
+    ]
+  },
+  "zone": {
+    "reload": []
+  }
+}

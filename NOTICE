@@ -1,0 +1,6 @@
+kubeassistant
+Copyright 2026 Taumatix
+
+This project began as an earlier Home Assistant operator written by Thibault
+Jamet. This repository starts from a single import commit; the earlier history
+is not carried over.

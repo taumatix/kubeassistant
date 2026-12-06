@@ -1,0 +1,17 @@
+# Home Assistant configuration for the integration suite.
+#
+# Deliberately not default_config: that loads dhcp, ssdp and zeroconf, which
+# probe whatever network the container sits on, and integrations that call out
+# to the internet. The suite needs the REST API (api), config entries over REST
+# (config) and the onboarding API that mints the run's token (onboarding).
+api:
+config:
+onboarding:
+
+# Mirroring reads Home Assistant over its WebSocket API and has its own suite
+# (test/mirror).
+
+logger:
+  default: warning
+  logs:
+    homeassistant.components.mqtt: debug

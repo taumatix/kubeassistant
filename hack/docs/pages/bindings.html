@@ -1,0 +1,77 @@
+    <p>A <b>binding</b> selects objects of one kind by label. Each matching object becomes one Home Assistant device, and each entity of the device maps to a field of the object: a Deployment's <code>spec.replicas</code>, a CronJob's <code>spec.suspend</code>, a custom resource's status. Commands from Home Assistant are written back into the field. Nothing is added to the target object: no label, annotation, finalizer or owner reference.</p>
+<pre><code>apiVersion: kubeassistant.taumatix.dev/v1
+kind: DeviceBinding
+metadata: {name: media, namespace: home}
+spec:
+  target:
+    apiVersion: apps/v1
+    kind: Deployment
+    selector: {matchLabels: {tier: media}}   # {} selects every object of the kind
+  device:                                     # every string is a Go template over the object
+    name: "{{ .metadata.name }}"
+    manufacturer: Kubernetes
+    model: "{{ .kind }}"
+  entities:
+    replicas:
+      platform: number
+      path: .spec.replicas
+      options: {number: {min: 0, max: 3}}
+    ready:
+      platform: sensor
+      path: .status.readyReplicas</code></pre>
+    <p>The Deployment <code>home/jellyfin</code> labelled <code>tier: media</code> becomes the device <code>ns_home_media_jellyfin</code>, with a number entity that scales it and a sensor reporting its ready replicas.</p>
+    <ul>
+      <li><code>path</code> names one field: <code>.</code>-separated keys, with <code>["a.b"]</code> for a key that contains a dot, such as <code>.metadata.labels["app.kubernetes.io/name"]</code>. List elements cannot be addressed.</li>
+      <li><code>channels</code> replaces <code>path</code> for a domain with several controls, such as <code>climate</code>. It maps each control, spelled as Home Assistant spells it (<code>mode</code>, <code>temperature</code>, <code>fan_mode</code>), to a path. Only the controls listed are announced.</li>
+      <li><code>readOnly: true</code> publishes a controllable domain without accepting commands. A path under <code>.status</code> or <code>.metadata</code> is always read-only, and the API server rejects a controllable entity with no path outside them. Home Assistant requires a command topic for a controllable domain's plain control, so one is still announced and Home Assistant still shows the control; what it sends is dropped, and the entity keeps showing the field's value.</li>
+      <li><code>options</code> carries the full Home Assistant configuration of the entity's domain, generated from <a href="https://homeassistant-go.taumatix.dev/">homeassistant-go</a> for all 32 domains. <code>name</code>, <code>deviceClass</code>, <code>unitOfMeasurement</code>, <code>stateClass</code>, <code>icon</code> and <code>entityCategory</code> sit directly on the entity as shorthand.</li>
+    </ul>
+    <p>A device template that names an absent key, such as <code>{{ .metadata.labels.version }}</code> on an object without that label, is an error reported on the binding rather than a device named <code>&lt;no value&gt;</code>.</p>
+
+    <h2 id="scopes">Two scopes</h2>
+    <p>A <code>DeviceBinding</code> is namespaced and selects objects in its own namespace only. A <code>ClusterDeviceBinding</code> is cluster-scoped: it selects across namespaces, narrowed by <code>target.namespaceSelector</code> (unset selects every namespace), and can target cluster-scoped kinds such as <code>Node</code>.</p>
+<pre><code>apiVersion: kubeassistant.taumatix.dev/v1
+kind: ClusterDeviceBinding
+metadata: {name: media}
+spec:
+  target:
+    apiVersion: apps/v1
+    kind: Deployment
+    selector: {matchLabels: {tier: media}}
+    namespaceSelector: {matchLabels: {home: "true"}}
+  device: {name: "{{ .metadata.namespace }}/{{ .metadata.name }}"}
+  entities:
+    replicas: {platform: number, path: .spec.replicas}</code></pre>
+    <p>Device ids are <code>ns_&lt;namespace&gt;_&lt;binding&gt;_&lt;object&gt;</code> for a <code>DeviceBinding</code> and <code>cluster_&lt;binding&gt;_&lt;namespace&gt;_&lt;object&gt;</code> (or <code>cluster_&lt;binding&gt;_&lt;object&gt;</code> for a cluster-scoped object) for a <code>ClusterDeviceBinding</code>. Kubernetes names never hold <code>_</code>, so ids do not collide, and two bindings on one object are two devices. A <code>.</code> in a name becomes <code>__</code>, since a discovery id cannot hold a dot.</p>
+    <p><code>status.devices</code> lists what the binding published. A target that stops matching, or is deleted, is retracted on the next reconcile by diffing against it, including one deleted while the operator was down. Deleting the binding retracts all of its devices before its finalizer is released.</p>
+
+    <h2 id="status">When nothing appears</h2>
+    <p>The conditions say what is wrong: <code>TargetWatched=False</code> with reason <code>Forbidden</code>, <code>KindNotFound</code> or <code>ClusterScopedKind</code>, and <code>Ready=False</code> with <code>InvalidEntities</code>, <code>InvalidPath</code> or <code>RenderFailed</code>. <code>InvalidPath</code> is a path the target kind's published schema does not declare, such as a misspelling, or a writable entity on an object or a list. The reasons are constants in <code>api/v1</code> (<code>ReasonInvalidPath</code> and the rest).</p>
+    <p><code>status.entities</code> says what the operator made of each entity, so every broken path shows at once rather than the first:</p>
+<pre><code>status:
+  entities:
+  - name: replicas
+    platform: number
+    fields:
+    - path: .spec.replicas
+      type: integer        # from the target kind's published schema
+      writable: true       # Home Assistant commands write it
+  - name: replicaz
+    platform: number
+    fields:
+    - path: .spec.replicaz
+      writable: true
+      reason: InvalidPath
+      message: Deployment has no field .spec.replicaz</code></pre>
+    <p>An entity its platform cannot serve carries <code>reason: InvalidEntity</code> itself; a path not checked yet, because the API server publishes no schema for a CRD installed a moment ago, carries <code>SchemaUnpublished</code> and is checked again 30 seconds later. Each change of <code>Ready</code>'s status or reason is also recorded as an Event on the binding (<code>kubectl events --for devicebinding/&lt;name&gt;</code>), once per transition, beside the <code>CommandRefused</code> and <code>CommandFailed</code> events a command that is not written leaves.</p>
+
+    <h2 id="state">State and commands</h2>
+    <p>On any change to a target, the value at each path is published retained: a string as is, a number in decimal, a bool as the domain's <code>payloadOn</code> or <code>payloadOff</code> (default <code>ON</code> and <code>OFF</code>), and a map or list as JSON. An absent field publishes nothing, so Home Assistant shows the entity as unknown.</p>
+    <p>A command is converted to the type the target kind's schema declares for the field, read from the OpenAPI v3 schema the API server publishes: a <code>number</code> field holding <code>20</code> accepts <code>20.5</code>, a <code>text</code> entity on an absent integer field writes an integer, and an int-or-string field such as <code>maxSurge</code> takes <code>3</code> as an integer and <code>25%</code> as a string. Where the schema says nothing, as under <code>x-kubernetes-preserve-unknown-fields</code>, the value the field holds decides, and where it is absent too, the domain does: <code>number</code> is numeric, <code>switch</code> is a bool, anything else a string.</p>
+    <p>A payload that does not convert, such as <code>2.5</code> for an integer field, is refused with a Warning event <code>CommandRefused</code> on the binding and is not written. A write the API server rejects is a <code>CommandFailed</code> event.</p>
+
+    <h2 id="ownership">How ownership works</h2>
+    <p>A command is written as a JSON merge patch of that one field, with field manager <code>home-assistant</code>. The API server records <code>home-assistant</code> as the field's owner, taking it from whichever manager held it before, as a forced apply would:</p>
+<pre><code>kubectl get deployment jellyfin -n home -o yaml --show-managed-fields</code></pre>
+    <p>It is not a Server-Side Apply: an apply declares every field its manager owns, so applying one field at a time would delete the fields earlier commands set.</p>
+    <p><b>This races with GitOps, deliberately.</b> ArgoCD will re-apply its declared value and take the field back. That is the ordinary operator-versus-GitOps race, the same one HPA has with <code>replicas</code>. The alternative, a wall switch that does not work, is worse. Scope <code>ignoreDifferences</code> to the bound paths if you want Home Assistant to win, or bind them <code>readOnly</code> if you want Kubernetes to.</p>

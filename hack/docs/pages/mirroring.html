@@ -1,0 +1,49 @@
+    <p>The other direction, and optional. Started with <code>--ha-url</code> and <code>--ha-token-file</code>, the operator holds a connection to Home Assistant's WebSocket API and mirrors the devices you select into the cluster. Without those flags nothing of this runs. Its kinds are <code>kubeassistant.taumatix.dev/v1</code>, in beta like the bindings (<a href="/stability/">Beta and stability</a>).</p>
+    <p><code>config/mirror</code> is the install with mirroring on: <code>config/default</code> plus the two flags and the token, mounted read-only from the Secret <code>kubeassistant-homeassistant</code>. Create a long-lived access token in Home Assistant under your profile, Security, then:</p>
+<pre><code>kubectl -n kubeassistant create secret generic kubeassistant-homeassistant \
+    --from-file=token=./homeassistant-token
+kubectl apply --server-side -k https://github.com/taumatix/kubeassistant//config/mirror?ref={{VERSION}}</code></pre>
+    <p>The pods do not start without that Secret. Point <code>--ha-url</code> at your Home Assistant in an overlay, as for the broker (<a href="/install/">Install</a>); the default is <code>http://homeassistant.homeassistant.svc:8123</code>. Only the leader holds the connection.</p>
+
+    <h2 id="mirror">Mirror devices</h2>
+    <p>A <code>HomeAssistantMirror</code> creates one <code>HomeAssistantDevice</code> per selected device in its namespace:</p>
+<pre><code>apiVersion: kubeassistant.taumatix.dev/v1
+kind: HomeAssistantMirror
+metadata: {name: kitchen, namespace: home}
+spec:
+  selector:                 # every list that is set must match; {} selects every device
+    areas: [kitchen]        # area ids
+    integrations: [hue]     # integration domains
+    labels: [kubernetes]    # Home Assistant label ids
+    deviceIDs: []           # device registry ids
+  control: true             # let the devices be operated; also needs --ha-control</code></pre>
+<pre><code>$ kubectl get hadevice -n home
+NAME                      NAME             AREA      CONNECTED
+kitchen-lights-179b1471   Kitchen Lights   Kitchen   True</code></pre>
+    <p>The status carries the device's registry details and every enabled entity with its state and attributes (a string as is, anything else as JSON). Access tokens are left out and <code>token=</code> in a URL is redacted, so a camera's stream does not leak to whoever can read the object. State changes are written at most once per <code>--ha-sync-interval</code> (default 5s) per device, and only when something changed.</p>
+    <p>A device Home Assistant removes, or that stops matching, is deleted, but only on the strength of a registry read over a live connection: an outage deletes nothing. Deleting the mirror deletes its devices. Home Assistant is never modified by any of this.</p>
+
+    <h2 id="commands">Commands</h2>
+    <p>Writing <code>spec.entities</code> operates the device:</p>
+<pre><code>spec:
+  entities:
+    light.kitchen_lights: {state: "on", data: {brightness: "128"}}
+    cover.garage_door: {state: closed}
+    cover.hall_window: {service: set_cover_position, data: {position: "30"}}</code></pre>
+    <p><code>state</code> maps to the domain's service: <code>on</code>/<code>off</code> to <code>turn_on</code>/<code>turn_off</code>, a <code>number</code>, <code>text</code> or <code>select</code> value to <code>set_value</code>/<code>select_option</code>, a climate's mode to <code>set_hvac_mode</code>, a cover's or valve's <code>open</code>/<code>closed</code>, a lock's <code>locked</code>/<code>unlocked</code>, and so on. <code>service</code> names any service outright. Each <code>data</code> value is read as JSON when it parses, so <code>"128"</code> is a number and <code>"[255, 0, 0]"</code> a list.</p>
+    <p>A command is <b>sent once, when its entry changes</b>, not reconciled. Turning the light off with the wall switch afterwards does not make the operator turn it back on. <code>status.commands</code> records what was sent (<code>light.turn_on</code>) or why not, including Home Assistant's own refusal. To send the same entry again, change it or remove and re-add it. A command that finds no connection waits for one.</p>
+
+    <h2 id="entity-binding">Write a state into an object</h2>
+    <p>A <code>HomeAssistantEntityBinding</code> writes entity states into an object you already have, the reverse of a <code>DeviceBinding</code>:</p>
+<pre><code>apiVersion: kubeassistant.taumatix.dev/v1
+kind: HomeAssistantEntityBinding
+metadata: {name: weather, namespace: home}
+spec:
+  target: {apiVersion: v1, kind: ConfigMap, name: weather}
+  fields:
+  - {entityID: sensor.outside_temperature, path: .data.temperature}
+  - {entityID: sensor.outside_temperature, attribute: unit_of_measurement, path: .data.unit}</code></pre>
+    <p>Values are written as a JSON merge patch of the fields that changed, with field manager <code>home-assistant-mirror</code>, converted to the type the target kind's schema declares: <code>15.6</code> is a number in a number field and <code>"15.6"</code> in a ConfigMap. Where the schema says nothing, the value the field holds decides, and an absent field gets the string. A path the schema does not declare is refused, as for a command. <code>unavailable</code> and <code>unknown</code> are not written: the field keeps its last value. <code>.status</code> paths and <code>Secret</code> targets are refused. The operator needs <code>get</code> and <code>patch</code> on the target, as for a binding (<code>config/samples/target_rbac.yaml</code> grants one ConfigMap).</p>
+
+    <h2 id="security">Security</h2>
+    <p>Creating a <code>HomeAssistantMirror</code> reads every device the token can see. With <code>--ha-control</code> and <code>control: true</code>, write access to <code>homeassistantdevices</code> in a namespace operates those devices, locks and garage doors included. Grant it as you would the keys. Control is off unless both are set.</p>

@@ -1,0 +1,32 @@
+    <h2 id="beta">What beta means here</h2>
+    <p>The CRDs are served as <code>kubeassistant.taumatix.dev/v1</code>: <code>DeviceBinding</code>, <code>ClusterDeviceBinding</code>, <code>HomeAssistantMirror</code>, <code>HomeAssistantDevice</code> and <code>HomeAssistantEntityBinding</code>. The aim is that changes within v1 are additive only: a new optional field, a newly accepted value, a newly supported domain, and a binding that one release accepts keeps being accepted and keeps meaning the same thing.</p>
+    <p>Until 1.0 that is an intention rather than a promise. A change that cannot be additive ships in a minor release and is named under "Changed" in the <a href="https://github.com/taumatix/kubeassistant/blob/main/CHANGELOG.md">changelog</a>, so read it before you upgrade. From 1.0 a breaking change needs a <code>v2</code> API version and a <code>MIGRATION.md</code>, with v1 still served across at least one minor release.</p>
+    <p>The operator is tested against a real Home Assistant, a real MQTT broker and a real API server on every pull request. It has had little use outside those suites.</p>
+
+    <h2 id="solid">What the API is built around</h2>
+    <p>These are the last things to change:</p>
+    <ul>
+      <li><b>A <code>Secret</code> is refused as a target</b>, by the API server, whatever the RBAC says.</li>
+      <li><b><code>target.selector</code> is required.</b> <code>{}</code> selects every object of the kind; leaving it out is an error rather than a silent "everything".</li>
+      <li><b>Device ids</b> are <code>ns_&lt;namespace&gt;_&lt;binding&gt;_&lt;object&gt;</code> for a <code>DeviceBinding</code> and <code>cluster_&lt;binding&gt;[_&lt;namespace&gt;]_&lt;object&gt;</code> for a <code>ClusterDeviceBinding</code>, with a <code>.</code> in any name part encoded as <code>__</code>. Home Assistant keys a device's entities on its id, so a changed id would orphan every entity and its history.</li>
+      <li><b>Path syntax</b>: <code>.</code>-separated keys, with <code>["c.d"]</code> for a key that contains a dot, as in <code>.a.b["c.d"]</code>. List indices are not accepted; supporting them later is additive.</li>
+      <li><b>Commands</b> are written as a JSON merge patch of the one field the entity maps, with field manager <code>home-assistant</code>, converted to the type the target kind's schema declares.</li>
+      <li><b>State encoding</b>: a string as is, a number in decimal, a bool as the domain's <code>payloadOn</code>/<code>payloadOff</code> (default <code>ON</code>/<code>OFF</code>), a map or list as JSON, and an absent field publishes nothing.</li>
+    </ul>
+    <p>For <a href="/mirroring/">mirroring</a>:</p>
+    <ul>
+      <li><b>Off unless asked for.</b> Nothing connects to Home Assistant without <code>--ha-url</code>, and nothing operates a device without both <code>--ha-control</code> and the mirror's <code>control: true</code>.</li>
+      <li><b>Selection</b>: every list of <code>spec.selector</code> that is set must match, any value within a list does, and <code>{}</code> selects every enabled device.</li>
+      <li><b>Object names and labels</b>: a mirrored device is named <code>&lt;slug of the integration's name for it&gt;-&lt;first 8 characters of its id&gt;</code> and labelled <code>kubeassistant.taumatix.dev/mirror</code> and <code>kubeassistant.taumatix.dev/device-id</code>. Renaming a device in Home Assistant does not rename the object.</li>
+      <li><b>Deletion only from a live read</b>: a <code>HomeAssistantDevice</code> is deleted when Home Assistant's registry, read over a live connection, no longer has the device or the mirror no longer selects it. An outage deletes nothing.</li>
+      <li><b>Commands are edge-triggered</b>: an entry of <code>spec.entities</code> is sent once when it changes, and <code>status.commands</code> records the hash it was sent under, so neither a restart nor a change made in Home Assistant sends it again.</li>
+      <li><b>Attribute encoding</b>: a string as is, anything else as JSON; an access token is never copied and <code>token=</code> in a URL is redacted.</li>
+      <li><b>Entity bindings</b> write a JSON merge patch with field manager <code>home-assistant-mirror</code>, typed from the target's schema, and never write <code>unavailable</code> or <code>unknown</code>.</li>
+    </ul>
+    <p>One exception is outside kubeassistant's control: <code>platform</code> and <code>options</code> are generated from Home Assistant's own configuration, so a domain or option Home Assistant removes leaves the schema when <a href="https://github.com/taumatix/kubeassistant/blob/main/UPSTREAM.md">UPSTREAM.md</a> moves to that release. The changelog names any such removal.</p>
+
+    <h2 id="limits">Known limitations</h2>
+    <p>The <a href="https://github.com/taumatix/kubeassistant#known-limitations">README</a> lists them, from reconcile cost on a large cluster to the Home Assistant configuration fields the CRDs leave out. Mutual TLS to the broker is not supported yet.</p>
+
+    <h2 id="1-0">What 1.0 waits for</h2>
+    <p>The beta label comes off when four things have shipped, because they decide what a binding accepts and reports: paths validated against the target's CRD when a binding is applied, CEL value expressions, bindings checked against the Home Assistant they target, and a status to troubleshoot from. And when someone other than the author has run the install on a cluster and the issues that turned up are closed. The <a href="https://github.com/taumatix/kubeassistant/blob/main/ROADMAP.md">roadmap</a> has them in order.</p>

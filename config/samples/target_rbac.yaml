@@ -1,0 +1,33 @@
+# What an admin adds to expose a kind: here, Deployments in the namespace
+# home. A DeviceBinding's targets are watched in its own namespace only, so a
+# Role is enough: get, list and watch to publish them, patch for commands. A
+# ClusterDeviceBinding needs the same rules in a ClusterRole.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: kubeassistant-targets
+  namespace: home
+rules:
+- apiGroups: [apps]
+  resources: [deployments]
+  verbs: [get, list, watch, patch]
+# For the HomeAssistantEntityBinding in homeassistantmirror.yaml, which reads
+# and patches one ConfigMap.
+- apiGroups: [""]
+  resources: [configmaps]
+  resourceNames: [weather]
+  verbs: [get, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: kubeassistant-targets
+  namespace: home
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: kubeassistant-targets
+subjects:
+- kind: ServiceAccount
+  name: kubeassistant
+  namespace: kubeassistant

@@ -1,0 +1,32 @@
+# Every Home Assistant device in the area living_room becomes a
+# HomeAssistantDevice in the namespace home. control: true lets their
+# spec.entities operate them, once the operator also runs with --ha-control.
+apiVersion: kubeassistant.taumatix.dev/v1
+kind: HomeAssistantMirror
+metadata:
+  name: living-room
+  namespace: home
+spec:
+  selector:
+    areas: [living_room]
+  control: true
+---
+# Home Assistant's outside temperature, written into the ConfigMap weather in
+# the namespace home. The operator needs get and patch on ConfigMaps there
+# (target_rbac.yaml).
+apiVersion: kubeassistant.taumatix.dev/v1
+kind: HomeAssistantEntityBinding
+metadata:
+  name: weather
+  namespace: home
+spec:
+  target:
+    apiVersion: v1
+    kind: ConfigMap
+    name: weather
+  fields:
+  - entityID: sensor.outside_temperature
+    path: .data.temperature
+  - entityID: sensor.outside_temperature
+    attribute: unit_of_measurement
+    path: .data.unit

@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mirroring · kubeassistant</title>
+  <meta name="description" content="Home Assistant devices as Kubernetes objects, readable and operable.">
+  <link rel="canonical" href="https://kubeassistant.taumatix.dev/mirroring/">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+  <meta property="og:title" content="Mirroring">
+  <meta property="og:image" content="https://taumatix.dev/assets/og.png">
+  <meta property="og:url" content="https://kubeassistant.taumatix.dev/mirroring/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/">
+      <img src="/assets/logo.png" width="32" height="32" alt="">
+      kubeassistant <small>beta · by Taumatix</small>
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/install/">Install</a>
+      <a href="/bindings/">Bindings</a>
+      <a href="/mirroring/">Mirroring</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+    <div class="header-actions">
+      <a class="btn" href="https://github.com/taumatix/kubeassistant">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.6 7.6 0 0 1 4 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+      </a>
+      <button class="btn icon-btn" id="theme" type="button" aria-label="Toggle colour theme">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14V1z"/><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+<main>
+<div class="hero compact"><div class="wrap">
+  <div class="crumbs"><a href="/">kubeassistant</a></div>
+  <h1>Mirroring</h1>
+  <p class="lede">Home Assistant devices as Kubernetes objects, readable and operable.</p>
+</div></div>
+<div class="wrap docs">
+<aside class="side" aria-label="Documentation">
+  <details open>
+    <summary>Documentation</summary>
+    <ul>
+      <li><a href="/install/">Install</a></li>
+      <li><a href="/bindings/">Device bindings</a></li>
+      <li><a href="/security/">Security</a></li>
+      <li><a href="/mirroring/" aria-current="page">Mirroring</a></li>
+      <li><a href="/operating/">Operating</a></li>
+      <li><a href="/stability/">Beta and stability</a></li>
+    </ul>
+  </details>
+</aside>
+  <div class="content">
+    <p class="status status-beta"><b>Beta.</b> The CRDs are <code>v1</code>, but until 1.0 a change that cannot be additive is named in the <a href="https://github.com/taumatix/kubeassistant/blob/main/CHANGELOG.md">changelog</a>. <a href="/stability/">What that means</a>.</p>
+    <p>The other direction, and optional. Started with <code>--ha-url</code> and <code>--ha-token-file</code>, the operator holds a connection to Home Assistant's WebSocket API and mirrors the devices you select into the cluster. Without those flags nothing of this runs. Its kinds are <code>kubeassistant.taumatix.dev/v1</code>, in beta like the bindings (<a href="/stability/">Beta and stability</a>).</p>
+    <p><code>config/mirror</code> is the install with mirroring on: <code>config/default</code> plus the two flags and the token, mounted read-only from the Secret <code>kubeassistant-homeassistant</code>. Create a long-lived access token in Home Assistant under your profile, Security, then:</p>
+<pre><code>kubectl -n kubeassistant create secret generic kubeassistant-homeassistant \
+    --from-file=token=./homeassistant-token
+kubectl apply --server-side -k https://github.com/taumatix/kubeassistant//config/mirror?ref=v0.1.0</code></pre>
+    <p>The pods do not start without that Secret. Point <code>--ha-url</code> at your Home Assistant in an overlay, as for the broker (<a href="/install/">Install</a>); the default is <code>http://homeassistant.homeassistant.svc:8123</code>. Only the leader holds the connection.</p>
+
+    <h2 id="mirror">Mirror devices</h2>
+    <p>A <code>HomeAssistantMirror</code> creates one <code>HomeAssistantDevice</code> per selected device in its namespace:</p>
+<pre><code>apiVersion: kubeassistant.taumatix.dev/v1
+kind: HomeAssistantMirror
+metadata: {name: kitchen, namespace: home}
+spec:
+  selector:                 # every list that is set must match; {} selects every device
+    areas: [kitchen]        # area ids
+    integrations: [hue]     # integration domains
+    labels: [kubernetes]    # Home Assistant label ids
+    deviceIDs: []           # device registry ids
+  control: true             # let the devices be operated; also needs --ha-control</code></pre>
+<pre><code>$ kubectl get hadevice -n home
+NAME                      NAME             AREA      CONNECTED
+kitchen-lights-179b1471   Kitchen Lights   Kitchen   True</code></pre>
+    <p>The status carries the device's registry details and every enabled entity with its state and attributes (a string as is, anything else as JSON). Access tokens are left out and <code>token=</code> in a URL is redacted, so a camera's stream does not leak to whoever can read the object. State changes are written at most once per <code>--ha-sync-interval</code> (default 5s) per device, and only when something changed.</p>
+    <p>A device Home Assistant removes, or that stops matching, is deleted, but only on the strength of a registry read over a live connection: an outage deletes nothing. Deleting the mirror deletes its devices. Home Assistant is never modified by any of this.</p>
+
+    <h2 id="commands">Commands</h2>
+    <p>Writing <code>spec.entities</code> operates the device:</p>
+<pre><code>spec:
+  entities:
+    light.kitchen_lights: {state: "on", data: {brightness: "128"}}
+    cover.garage_door: {state: closed}
+    cover.hall_window: {service: set_cover_position, data: {position: "30"}}</code></pre>
+    <p><code>state</code> maps to the domain's service: <code>on</code>/<code>off</code> to <code>turn_on</code>/<code>turn_off</code>, a <code>number</code>, <code>text</code> or <code>select</code> value to <code>set_value</code>/<code>select_option</code>, a climate's mode to <code>set_hvac_mode</code>, a cover's or valve's <code>open</code>/<code>closed</code>, a lock's <code>locked</code>/<code>unlocked</code>, and so on. <code>service</code> names any service outright. Each <code>data</code> value is read as JSON when it parses, so <code>"128"</code> is a number and <code>"[255, 0, 0]"</code> a list.</p>
+    <p>A command is <b>sent once, when its entry changes</b>, not reconciled. Turning the light off with the wall switch afterwards does not make the operator turn it back on. <code>status.commands</code> records what was sent (<code>light.turn_on</code>) or why not, including Home Assistant's own refusal. To send the same entry again, change it or remove and re-add it. A command that finds no connection waits for one.</p>
+
+    <h2 id="entity-binding">Write a state into an object</h2>
+    <p>A <code>HomeAssistantEntityBinding</code> writes entity states into an object you already have, the reverse of a <code>DeviceBinding</code>:</p>
+<pre><code>apiVersion: kubeassistant.taumatix.dev/v1
+kind: HomeAssistantEntityBinding
+metadata: {name: weather, namespace: home}
+spec:
+  target: {apiVersion: v1, kind: ConfigMap, name: weather}
+  fields:
+  - {entityID: sensor.outside_temperature, path: .data.temperature}
+  - {entityID: sensor.outside_temperature, attribute: unit_of_measurement, path: .data.unit}</code></pre>
+    <p>Values are written as a JSON merge patch of the fields that changed, with field manager <code>home-assistant-mirror</code>, converted to the type the target kind's schema declares: <code>15.6</code> is a number in a number field and <code>"15.6"</code> in a ConfigMap. Where the schema says nothing, the value the field holds decides, and an absent field gets the string. A path the schema does not declare is refused, as for a command. <code>unavailable</code> and <code>unknown</code> are not written: the field keeps its last value. <code>.status</code> paths and <code>Secret</code> targets are refused. The operator needs <code>get</code> and <code>patch</code> on the target, as for a binding (<code>config/samples/target_rbac.yaml</code> grants one ConfigMap).</p>
+
+    <h2 id="security">Security</h2>
+    <p>Creating a <code>HomeAssistantMirror</code> reads every device the token can see. With <code>--ha-control</code> and <code>control: true</code>, write access to <code>homeassistantdevices</code> in a namespace operates those devices, locks and garage doors included. Grant it as you would the keys. Control is off unless both are set.</p>
+
+  </div>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <div>&copy; 2026 Taumatix. Apache-2.0. Beta software. Not affiliated with Home Assistant or the Open Home Foundation.</div>
+    <nav aria-label="Footer">
+      <a href="https://github.com/taumatix/kubeassistant">Source</a>
+      <a href="https://github.com/taumatix/kubeassistant/blob/main/CHANGELOG.md">Changelog</a>
+      <a href="https://github.com/taumatix/kubeassistant/blob/main/UPSTREAM.md">Upstream pins</a>
+      <a href="https://github.com/taumatix/kubeassistant/blob/main/ROADMAP.md">Roadmap</a>
+      <a href="https://taumatix.dev/">taumatix.dev</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/site.js"></script>
+<script src="/assets/docs.js"></script>
+</body>
+</html>

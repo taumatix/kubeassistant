@@ -1,0 +1,10 @@
+# An example to adapt, not part of the install: the grant that exposes
+# Deployments, and a binding that uses it.
+#
+#   kubectl apply --server-side -k config/samples
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- target_rbac.yaml
+- devicebinding.yaml
+- homeassistantmirror.yaml

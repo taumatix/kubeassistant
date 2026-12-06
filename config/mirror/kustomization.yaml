@@ -1,0 +1,40 @@
+# The operator with mirroring: Home Assistant devices into the cluster over
+# Home Assistant's WebSocket API. config/default plus the Home Assistant URL and
+# a long-lived access token mounted from the Secret kubeassistant-homeassistant:
+#
+#   kubectl -n kubeassistant create secret generic kubeassistant-homeassistant \
+#     --from-file=token=./homeassistant-token
+#   kubectl apply --server-side -k config/mirror
+#
+# The pods do not start without the Secret: asking for mirroring and having no
+# token is a mistake to see at once, not a silent mirror of nothing. Point
+# --ha-url at your Home Assistant, and add --ha-control to let mirrors that set
+# control operate devices (README, Mirroring).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+- ../default
+patches:
+- target: {group: apps, version: v1, kind: Deployment, name: kubeassistant}
+  patch: |-
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --ha-url=http://homeassistant.homeassistant.svc:8123
+    - op: add
+      path: /spec/template/spec/containers/0/args/-
+      value: --ha-token-file=/var/run/secrets/kubeassistant/homeassistant/token
+    - op: add
+      path: /spec/template/spec/containers/0/volumeMounts
+      value:
+      - name: homeassistant-token
+        mountPath: /var/run/secrets/kubeassistant/homeassistant
+        readOnly: true
+    - op: add
+      path: /spec/template/spec/volumes
+      value:
+      - name: homeassistant-token
+        secret:
+          secretName: kubeassistant-homeassistant
+          defaultMode: 0400
+          items:
+          - {key: token, path: token}

@@ -1,0 +1,29 @@
+# Every Deployment labelled tier: media in the home namespace becomes a Home
+# Assistant device whose number entity scales it.
+apiVersion: kubeassistant.taumatix.dev/v1
+kind: DeviceBinding
+metadata:
+  name: media
+  namespace: home
+spec:
+  target:
+    apiVersion: apps/v1
+    kind: Deployment
+    selector:
+      matchLabels:
+        tier: media
+  device:
+    name: "{{ .metadata.name }}"
+    manufacturer: Kubernetes
+    model: "{{ .kind }}"
+  entities:
+    replicas:
+      platform: number
+      path: .spec.replicas
+      options:
+        number:
+          min: 0
+          max: 3
+    ready:
+      platform: sensor
+      path: .status.readyReplicas

@@ -1,0 +1,77 @@
+name: Release
+
+# A tag is the release. Pushing v1.2.3 publishes the matching container image;
+# the Go module needs nothing beyond the tag itself.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{ github.repository }}
+          # A pre-release tag such as v1.2.3-rc1 publishes only itself, so
+          # latest never points at one.
+          tags: |
+            type=raw,value=${{ github.ref_name }}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable=${{ !contains(github.ref_name, '-') }}
+
+      - name: Build and push
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+
+  # Pull what was published, by the tag config/default pins, on a runner that
+  # never built it, and run it.
+  verify:
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: The install pins this release
+        run: |
+          pinned=$(sed -n 's/^ *newTag: *//p' config/default/kustomization.yaml)
+          test "$pinned" = "${GITHUB_REF_NAME}" || { echo "config/default pins $pinned, not ${GITHUB_REF_NAME}"; exit 1; }
+
+      - name: Pull and run the published image
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY}:${GITHUB_REF_NAME}"
+          docker pull "$image"
+          docker run --rm "$image" --help > help.txt 2>&1 || true
+          cat help.txt
+          grep -q -- '-broker' help.txt
+          grep -q -- '-ha-url' help.txt

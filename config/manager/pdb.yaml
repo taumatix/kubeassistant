@@ -1,0 +1,13 @@
+# A node drain evicts one replica at a time, so the standby is there to take
+# the lease while the other moves. Needs replicas > 1 in manager.yaml, or every
+# drain blocks.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: kubeassistant
+  namespace: kubeassistant
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kubeassistant

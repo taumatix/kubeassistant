@@ -1,0 +1,35 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). kubeassistant is in
+beta: until 1.0 a change that cannot be additive is listed under "Changed"
+(README, Stability).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-06
+
+The first beta release.
+
+### Added
+
+- **Device bindings.** `DeviceBinding` (namespaced) and `ClusterDeviceBinding`
+  publish the Kubernetes objects they select to Home Assistant as devices over
+  MQTT discovery. Each entity maps to a field of the object; commands from Home
+  Assistant are written back as a JSON merge patch typed from the target kind's
+  OpenAPI schema. Nothing is added to the target object. Entity options are
+  generated from homeassistant-go for all 32 Home Assistant domains.
+- **Status you can troubleshoot from.** `status.devices`, `status.entities`
+  with the type each path resolves to and a reason when it is wrong, `Ready`
+  and `TargetWatched` conditions with typed reasons exported from `api/v1`, and
+  an Event on each `Ready` transition.
+- **Mirroring**, off unless `--ha-url` is set. `HomeAssistantMirror` reads
+  Home Assistant's devices over its WebSocket API into `HomeAssistantDevice`
+  objects that can be operated from Kubernetes; `HomeAssistantEntityBinding`
+  writes an entity's state into a field of another object.
+- **Install.** `config/default` and `config/mirror` install the operator
+  non-root under the `restricted` Pod Security profile, with leader election and
+  a PodDisruptionBudget. The image is `ghcr.io/taumatix/kubeassistant:v0.1.0`
+  for `linux/amd64` and `linux/arm64`.
+- Tests that run the operator against a real Home Assistant, a real broker and
+  a real API server.

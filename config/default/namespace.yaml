@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kubeassistant
+  labels:
+    # Nothing in the pod needs more than the restricted profile.
+    pod-security.kubernetes.io/enforce: restricted

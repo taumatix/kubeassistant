@@ -1,0 +1,151 @@
+name: CI
+
+# Push runs on the default branch only; review branches get their run through
+# the pull request.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # Keep in step with ENVTEST_K8S_VERSION in the Makefile.
+  ENVTEST_K8S_VERSION: "1.37.0"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Check formatting
+        run: |
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "these files are not gofmt'd:"
+            echo "$unformatted"
+            exit 1
+          fi
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      # internal/controller tests run against a real API server (Server-Side
+      # Apply field ownership and conflict semantics are API server behaviour a
+      # fake client cannot reproduce), so they need envtest's kube-apiserver
+      # and etcd binaries. This mirrors the Makefile's `test` target.
+      - name: Install setup-envtest
+        run: go install sigs.k8s.io/controller-runtime/tools/setup-envtest@release-0.25
+
+      - name: Resolve envtest assets
+        run: |
+          echo "KUBEBUILDER_ASSETS=$($(go env GOPATH)/bin/setup-envtest use $ENVTEST_K8S_VERSION -p path)" >> "$GITHUB_ENV"
+
+      # Builds config/default and config/samples with kustomize and applies
+      # them to the envtest API server, so a manifest that would not install
+      # fails the PR. No kustomize on the runner: the Makefile go-runs the
+      # pinned version.
+      - name: Deploy check
+        run: make deploy-check
+
+      - name: Test
+        run: go test -race ./...
+
+  # What Home Assistant does with what we publish: a real Home Assistant
+  # (pinned in hack/integration.sh) and Mosquitto under Docker, the operator
+  # against envtest. The same script runs locally under Apple container.
+  integration:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Integration suite
+        env:
+          KUBEASSISTANT_TEST_RUNTIME: docker
+        run: make test-integration ENVTEST_K8S_VERSION="$ENVTEST_K8S_VERSION"
+
+  # Mirroring against a real Home Assistant: the demo integration's devices,
+  # mirrored into envtest's API server and operated from it.
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Install setup-envtest
+        run: go install sigs.k8s.io/controller-runtime/tools/setup-envtest@release-0.25
+
+      - name: Resolve envtest assets
+        run: |
+          echo "KUBEBUILDER_ASSETS=$($(go env GOPATH)/bin/setup-envtest use $ENVTEST_K8S_VERSION -p path)" >> "$GITHUB_ENV"
+
+      - name: Start Home Assistant
+        run: test/mirror/ha.sh up | sed 's/^export //' >> "$GITHUB_ENV"
+
+      - name: Test mirroring end to end
+        run: make test-mirror
+
+      - name: Home Assistant log on failure
+        if: failure()
+        run: docker logs kubeassistant-mirror-ha 2>&1 | tail -200
+
+  # docs/ is committed and published as it is: it must be what hack/docs writes.
+  docs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: docs/ is current
+        run: make verify-docs
+
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15.0
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - name: Build the image (not pushed)
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false

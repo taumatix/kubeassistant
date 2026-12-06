@@ -1,0 +1,27 @@
+    <p>A binding acts with the operator's permissions, not its author's. Anyone who can create a <code>DeviceBinding</code> in a namespace can read, and through commands write, any field of any kind the operator can reach in that namespace. <b>Granting create on <code>DeviceBinding</code> is granting that reach</b>; grant it as you would write access to those kinds.</p>
+    <p>The operator's own RBAC is the policy. The shipped ClusterRole (<code>config/rbac/role.yaml</code>) grants nothing on targets. Add a rule for each kind you want to expose: <code>get</code>, <code>list</code> and <code>watch</code> to publish it, and <code>patch</code> for commands.</p>
+
+    <h2 id="namespaced">One namespace</h2>
+    <p>A <code>DeviceBinding</code> needs them in its own namespace only. The operator watches a kind in each namespace whose <code>DeviceBinding</code>s use it, so a Role is enough. To expose Deployments in <code>home</code> and nowhere else (this is <code>config/samples/target_rbac.yaml</code>):</p>
+<pre><code>apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: {name: kubeassistant-targets, namespace: home}
+rules:
+- apiGroups: [apps]
+  resources: [deployments]
+  verbs: [get, list, watch, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: {name: kubeassistant-targets, namespace: home}
+roleRef: {apiGroup: rbac.authorization.k8s.io, kind: Role, name: kubeassistant-targets}
+subjects:
+- {kind: ServiceAccount, name: kubeassistant, namespace: kubeassistant}</code></pre>
+
+    <h2 id="cluster">Across the cluster</h2>
+    <p>A <code>ClusterDeviceBinding</code> needs them across the cluster, so use a ClusterRole with the same rules and a ClusterRoleBinding. While a <code>ClusterDeviceBinding</code> uses a kind, the operator watches it with one cluster-wide informer, which serves that kind's <code>DeviceBinding</code>s too; when the last one goes, it returns to one informer per namespace. An informer stops when no binding uses it.</p>
+    <p>Before watching a kind, the operator asks the API server (a <code>SelfSubjectAccessReview</code>) whether it may list and watch it, in the binding's namespace for a <code>DeviceBinding</code> and across the cluster for a <code>ClusterDeviceBinding</code>. A binding whose kind is forbidden reports <code>TargetWatched=False</code> with reason <code>Forbidden</code> and is retried every minute, so a grant takes effect without touching the binding. Bindings that already published keep their devices while forbidden.</p>
+    <p>Field types come from <code>/openapi/v3</code>, which Kubernetes lets every authenticated user read through the default <code>system:discovery</code> role; the operator needs no grant for it.</p>
+
+    <h2 id="secrets">Secrets</h2>
+    <p><code>Secret</code> is refused as a target whatever the RBAC says: publishing to MQTT puts the value on a broker every Home Assistant client can read.</p>
