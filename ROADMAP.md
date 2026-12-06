@@ -2,9 +2,9 @@
 
 Ordered by how much each entry limits a real deployment.
 
-kubeassistant is in beta. Every kind is `kubeassistant.taumatix.dev/v1` and an entry that changes
-one ships additively (a new optional field, a newly accepted value) wherever it can; a break that
-cannot be avoided is named in the CHANGELOG, in a minor release, until 1.0.
+kubeassistant is in beta. Every kind is `kubeassistant.taumatix.dev/v1`. An entry that changes one
+adds a new optional field or accepts a new value where it can; a break that cannot be avoided is
+named in the CHANGELOG, in a minor release, until 1.0.
 
 Entries 1 to 4 come first: paths validated against the target's CRD when a binding is applied,
 CEL value expressions, bindings checked against the Home Assistant they target, and a status to
