@@ -515,8 +515,13 @@ func TestEntityBindingNeverCopiesACameraToken(t *testing.T) {
 	}, eventually, 20*time.Millisecond)
 	assert.Equal(t, map[string]string{"picture": "/api/camera_proxy/camera.door?token=REDACTED"}, cm.Data)
 
+	// The reconciler patches the target first and writes the binding's status
+	// after, so the ConfigMap can be ready while the status is still empty.
 	binding := &kubeassistantv1.HomeAssistantEntityBinding{}
-	require.NoError(t, k8sClient.Get(ctx, client.ObjectKey{Namespace: ns, Name: "door"}, binding))
+	require.Eventually(t, func() bool {
+		_ = k8sClient.Get(ctx, client.ObjectKey{Namespace: ns, Name: "door"}, binding)
+		return len(binding.Status.Conditions) > 0
+	}, eventually, 20*time.Millisecond)
 	require.Len(t, binding.Status.Conditions, 1)
 	assert.Equal(t, "camera.door: access_token is never copied out of Home Assistant", binding.Status.Conditions[0].Message)
 }
