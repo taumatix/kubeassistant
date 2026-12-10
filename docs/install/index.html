@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Install · kubeassistant</title>
-  <meta name="description" content="Run the operator from the public image, with or without mirroring.">
+  <meta name="description" content="Run the operator in a cluster, with or without mirroring.">
   <link rel="canonical" href="https://kubeassistant.taumatix.dev/install/">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
@@ -43,7 +43,7 @@
 <div class="hero compact"><div class="wrap">
   <div class="crumbs"><a href="/">kubeassistant</a></div>
   <h1>Install</h1>
-  <p class="lede">Run the operator from the public image, with or without mirroring.</p>
+  <p class="lede">Run the operator in a cluster, with or without mirroring.</p>
 </div></div>
 <div class="wrap docs">
 <aside class="side" aria-label="Documentation">
@@ -63,8 +63,10 @@
     <p class="status status-beta"><b>Beta.</b> The CRDs are <code>v1</code>, but until 1.0 a change that cannot be additive is named in the <a href="https://github.com/taumatix/kubeassistant/blob/main/CHANGELOG.md">changelog</a>. <a href="/stability/">What that means</a>.</p>
     <h2 id="what-you-get">What it installs</h2>
     <p><code>config/default</code> installs the operator into the namespace <code>kubeassistant</code>: the CRDs, a ServiceAccount, the ClusterRole and its binding, a Role for the leader election Lease, a two-replica Deployment of <code>ghcr.io/taumatix/kubeassistant:v0.1.0</code>, and a PodDisruptionBudget that keeps one replica up through a node drain. The pod runs non-root, with a read-only root filesystem, every capability dropped and the <code>RuntimeDefault</code> seccomp profile; the namespace enforces the <code>restricted</code> Pod Security profile. Logs are JSON; <code>--zap-devel</code> switches to readable text.</p>
-    <p>The image is public and built for <code>linux/amd64</code> and <code>linux/arm64</code>:</p>
-<pre><code>docker pull ghcr.io/taumatix/kubeassistant:v0.1.0</code></pre>
+    <p><b>The <code>v0.1.0</code> image is not published yet</b> (checked 2026-12-10), so the Deployment cannot pull it. Until it is, build the image from the tag for your cluster's architecture, push it to a registry you control, and point your overlay at it with <code>images:</code>.</p>
+<pre><code>git clone --branch v0.1.0 https://github.com/taumatix/kubeassistant
+docker build -t registry.example.com/kubeassistant:v0.1.0 kubeassistant
+docker push registry.example.com/kubeassistant:v0.1.0</code></pre>
     <p>You need an MQTT broker that Home Assistant's <a href="https://www.home-assistant.io/integrations/mqtt/">MQTT integration</a> is connected to. The operator publishes Home Assistant's discovery messages to it.</p>
 
     <h2 id="steps">Steps</h2>

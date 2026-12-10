@@ -424,8 +424,16 @@ and the `RuntimeDefault` seccomp profile; the namespace enforces the
 `restricted` Pod Security profile. Logs are JSON; `--zap-devel` switches to
 readable text.
 
-The image is public: `docker pull ghcr.io/taumatix/kubeassistant:v0.1.0`, built
-for `linux/amd64` and `linux/arm64`.
+**The `v0.1.0` image is not published yet** (checked 2026-12-10), so the
+Deployment cannot pull it. Until it is, build the image from the tag for your
+cluster's architecture, push it to a registry you control, and point your overlay
+at it with `images:`.
+
+```console
+$ git clone --branch v0.1.0 https://github.com/taumatix/kubeassistant
+$ docker build -t registry.example.com/kubeassistant:v0.1.0 kubeassistant
+$ docker push registry.example.com/kubeassistant:v0.1.0
+```
 
 1. Create the namespace and, if the broker needs them, the broker credentials.
    The broker Secret is optional: without it the operator connects anonymously.

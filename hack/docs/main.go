@@ -33,7 +33,7 @@ type page struct {
 
 // guides are listed in the side navigation in this order.
 var guides = []page{
-	{"install", "Install", "Run the operator from the public image, with or without mirroring."},
+	{"install", "Install", "Run the operator in a cluster, with or without mirroring."},
 	{"bindings", "Device bindings", "Publish Kubernetes objects to Home Assistant, and write its commands back."},
 	{"security", "Security", "What a binding can reach, and the RBAC that decides it."},
 	{"mirroring", "Mirroring", "Home Assistant devices as Kubernetes objects, readable and operable."},
