@@ -9,15 +9,14 @@ file says which versions it was built and checked against.
 - name: homeassistant-go
   kind: go-module
   module: github.com/taumatix/homeassistant-go
-  version: v1.0.0
-  checked: 2026-11-30
+  version: v1.3.0
+  checked: 2026-12-11
   note: >-
     the publishing MQTT client, and the domains/ packages `make generate` reads to derive the
     per-domain CRD surface. A new Home Assistant domain or option reaches kubeassistant only by
     regenerating against a newer release. This release was generated from Home Assistant core
-    2026.11.3. It is commit fd4eb84; an earlier tag of the same name was removed, and a machine
-    that fetched it has to clear its module cache. Its Subscribe is not used: see
-    internal/hagobroker/reader.go.
+    2026.12.2, newer than the Home Assistant the integration suite here runs. Its Subscribe is
+    not used: see internal/hagobroker/reader.go.
 
 - name: paho.golang
   kind: go-module
@@ -55,7 +54,7 @@ file says which versions it was built and checked against.
 - name: controller-runtime
   kind: go-module
   module: sigs.k8s.io/controller-runtime
-  version: v0.25.2
-  checked: 2026-11-27
+  version: v0.25.3
+  checked: 2026-12-11
   note: with k8s.io/* v0.37.1 and envtest 1.37.0 (ENVTEST_K8S_VERSION in the Makefile and ci.yml)
 ```

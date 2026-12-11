@@ -29,6 +29,7 @@ var goTypes = map[string]string{
 	"*int":                  "*int",
 	"*float64":              "*float64",
 	"[]string":              "[]string",
+	"[]int":                 "[]int",
 	"[]ha.MQTTAvailability": "[]Availability",
 
 	// The device registry block belongs to the device, not to one of its
@@ -188,7 +189,7 @@ func writeToMQTT(out *bytes.Buffer, domain Domain, fields []supportedField) {
 	fmt.Fprintf(out, "\tout := map[string]any{}\n")
 	for _, field := range fields {
 		switch field.GoType {
-		case "[]string":
+		case "[]string", "[]int":
 			fmt.Fprintf(out, "\tif len(c.%s) > 0 {\n\t\tout[%q] = c.%s\n\t}\n",
 				field.GoName, field.JSONName, field.GoName)
 		case "[]Availability":

@@ -7,6 +7,16 @@ beta: until 1.0 a change that cannot be additive is listed under "Changed"
 
 ## [Unreleased]
 
+### Added
+
+- Cover entities accept `closedTiltPositions`, `openTiltPosition`, `tiltStartAngle` and
+  `tiltEndAngle`. Apply the new CRDs when upgrading.
+
+### Changed
+
+- Built with homeassistant-go v1.3.0, from Home Assistant 2026.12.2 (the integration tests still run
+  2026.11.3), and controller-runtime v0.25.3.
+
 ## [0.1.0] - 2026-12-06
 
 The first beta release.
