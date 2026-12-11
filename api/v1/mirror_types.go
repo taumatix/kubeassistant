@@ -276,6 +276,36 @@ type HomeAssistantEntityBindingSpec struct {
 	Fields []EntityBindingField `json:"fields"`
 }
 
+// EntityBindingFieldStatus is one field of a HomeAssistantEntityBinding, as
+// the operator last handled it.
+type EntityBindingFieldStatus struct {
+	EntityID EntityID `json:"entityID"`
+	// +optional
+	Attribute string    `json:"attribute,omitempty"`
+	Path      FieldPath `json:"path"`
+	// Type is what the target kind's schema declares for the path: string,
+	// integer, number, boolean, int-or-string, object or array. Empty when the
+	// kind publishes no schema or says nothing about the path.
+	// +optional
+	Type string `json:"type,omitempty"`
+	// Value is the value last written, as JSON, cut to 256 bytes. It is kept
+	// while the entity is unavailable.
+	// +optional
+	// +kubebuilder:validation:MaxLength=256
+	Value string `json:"value,omitempty"`
+	// WrittenAt is when Value was written. It moves only when the value does.
+	// +optional
+	WrittenAt *metav1.Time `json:"writtenAt,omitempty"`
+	// Reason is why the field is not following Home Assistant: one of
+	// EntityNotFound, AttributeRedacted, InvalidPath and NotConvertible. Empty
+	// when it is.
+	// +optional
+	Reason string `json:"reason,omitempty"`
+	// Message says more about Reason.
+	// +optional
+	Message string `json:"message,omitempty"`
+}
+
 // HomeAssistantEntityBindingStatus reports the last write.
 type HomeAssistantEntityBindingStatus struct {
 	// +optional
@@ -284,6 +314,10 @@ type HomeAssistantEntityBindingStatus struct {
 	// +listType=map
 	// +listMapKey=type
 	Conditions []metav1.Condition `json:"conditions,omitempty"`
+	// Fields has one entry for each field of the spec, in its order.
+	// +optional
+	// +listType=atomic
+	Fields []EntityBindingFieldStatus `json:"fields,omitempty"`
 }
 
 // +kubebuilder:object:root=true

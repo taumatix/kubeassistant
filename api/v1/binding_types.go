@@ -64,6 +64,33 @@ const (
 	// ReasonCommandFailed is a command the API server rejected. Recorded as
 	// an event.
 	ReasonCommandFailed = "CommandFailed"
+
+	// ReasonDisconnected is an entity binding that cannot write because the
+	// operator is not connected to Home Assistant. The target keeps its values.
+	ReasonDisconnected = "Disconnected"
+	// ReasonTargetNotFound is an entity binding whose target object, or whose
+	// kind, does not exist.
+	ReasonTargetNotFound = "TargetNotFound"
+	// ReasonTargetUnreadable is a target the operator could not read for a
+	// reason other than the two above.
+	ReasonTargetUnreadable = "TargetUnreadable"
+	// ReasonWriteFailed is a patch of the target that the API server rejected.
+	ReasonWriteFailed = "WriteFailed"
+	// ReasonFieldsNotWritten is an entity binding with at least one field in
+	// its status that carries a reason.
+	ReasonFieldsNotWritten = "FieldsNotWritten"
+	// ReasonWritten is an entity binding that is Ready: every field follows
+	// Home Assistant.
+	ReasonWritten = "Written"
+	// ReasonEntityNotFound is a field whose entity Home Assistant does not
+	// have.
+	ReasonEntityNotFound = "EntityNotFound"
+	// ReasonAttributeRedacted is a field naming an attribute that is never
+	// copied out of Home Assistant, such as a camera's access token.
+	ReasonAttributeRedacted = "AttributeRedacted"
+	// ReasonNotConvertible is a field whose Home Assistant value does not
+	// convert to the type of the target field.
+	ReasonNotConvertible = "NotConvertible"
 )
 
 // FieldPath names one field of the target object: `.`-separated keys, with
