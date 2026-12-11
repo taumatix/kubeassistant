@@ -195,7 +195,9 @@ whose conversion is implementation-defined, and replaces the CONNECT's propertie
 returns only `context deadline exceeded` when the broker refuses the credentials, without the reason
 code. Needs a `WithTLSConfig` option (or `WithRootCAs` and `WithClientCertificate`) and a reported
 CONNACK reason upstream; then add `--broker-cert-file`/`--broker-key-file`, pass one `tls.Config` to
-both connections and drop `TrustCAFile`. **Blocked by:** a homeassistant-go release.
+both connections and drop `TrustCAFile`. homeassistant-go v1.2.0 added `WithTLSConfig`, and the
+version built with here has it, so the line numbers above are from v1.0.0. **Blocked by:** nothing
+for the client certificate.
 
 ## 19. A deposed leader's Last Will can land after the new leader's online (after 1.0)
 

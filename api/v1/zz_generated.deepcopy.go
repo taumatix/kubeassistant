@@ -1334,6 +1334,11 @@ func (in *CoverConfig) DeepCopyInto(out *CoverConfig) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.ClosedTiltPositions != nil {
+		in, out := &in.ClosedTiltPositions, &out.ClosedTiltPositions
+		*out = make([]int, len(*in))
+		copy(*out, *in)
+	}
 	if in.CommandTopic != nil {
 		in, out := &in.CommandTopic, &out.CommandTopic
 		*out = new(string)
@@ -1392,6 +1397,11 @@ func (in *CoverConfig) DeepCopyInto(out *CoverConfig) {
 	if in.Name != nil {
 		in, out := &in.Name, &out.Name
 		*out = new(string)
+		**out = **in
+	}
+	if in.OpenTiltPosition != nil {
+		in, out := &in.OpenTiltPosition, &out.OpenTiltPosition
+		*out = new(int)
 		**out = **in
 	}
 	if in.Optimistic != nil {
@@ -1514,6 +1524,11 @@ func (in *CoverConfig) DeepCopyInto(out *CoverConfig) {
 		*out = new(string)
 		**out = **in
 	}
+	if in.TiltEndAngle != nil {
+		in, out := &in.TiltEndAngle, &out.TiltEndAngle
+		*out = new(int)
+		**out = **in
+	}
 	if in.TiltMax != nil {
 		in, out := &in.TiltMax, &out.TiltMax
 		*out = new(int)
@@ -1532,6 +1547,11 @@ func (in *CoverConfig) DeepCopyInto(out *CoverConfig) {
 	if in.TiltOptimistic != nil {
 		in, out := &in.TiltOptimistic, &out.TiltOptimistic
 		*out = new(bool)
+		**out = **in
+	}
+	if in.TiltStartAngle != nil {
+		in, out := &in.TiltStartAngle, &out.TiltStartAngle
+		*out = new(int)
 		**out = **in
 	}
 	if in.TiltStatusTemplate != nil {

@@ -173,10 +173,12 @@ spec:
                                 trigger the alarm.
                               type: boolean
                             commandTemplate:
-                              description: 'Default: "{{action}}"'
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.AlarmArmAway publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -191,7 +193,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -206,8 +208,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -237,7 +240,7 @@ spec:
                                 available (defaults to 'online').
                               type: string
                             payloadDisarm:
-                              description: 'Default: "DISARM"'
+                              description: Entity.AlarmDisarm publishes it.
                               type: string
                             payloadNotAvailable:
                               description: |-
@@ -255,7 +258,8 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             supportedFeatures:
                               description: The features that the entity supports.
@@ -266,7 +270,9 @@ spec:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -332,7 +338,7 @@ spec:
                               description: Home Assistant's "entity_category" option.
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             expireAfter:
                               description: Home Assistant's "expire_after" option.
@@ -353,8 +359,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -384,13 +391,16 @@ spec:
                               description: 'Default: 0'
                               type: integer
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -438,10 +448,12 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.Press publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -459,7 +471,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -474,8 +486,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -560,7 +573,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -579,8 +592,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -598,7 +612,7 @@ spec:
                               description: 'Default: 0'
                               type: integer
                             topic:
-                              description: Home Assistant's "topic" option.
+                              description: NewDevice defaults it to <base>/image.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
@@ -611,10 +625,13 @@ spec:
                           description: Climate configures a "climate" entity.
                           properties:
                             actionTemplate:
-                              description: Home Assistant's "action_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                action_topic when reading state.
                               type: string
                             actionTopic:
-                              description: Home Assistant's "action_topic" option.
+                              description: Over MQTT, Entity reads the "hvac_action"
+                                attribute from it.
                               type: string
                             availability:
                               description: Home Assistant's "availability" option.
@@ -655,20 +672,22 @@ spec:
                                 on.
                               type: string
                             currentHumidityTemplate:
-                              description: Home Assistant's "current_humidity_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                current_humidity_topic when reading state.
                               type: string
                             currentHumidityTopic:
-                              description: Home Assistant's "current_humidity_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "current_humidity"
+                                attribute from it.
                               type: string
                             currentTemperatureTemplate:
-                              description: Home Assistant's "current_temperature_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                current_temperature_topic when reading state.
                               type: string
                             currentTemperatureTopic:
-                              description: Home Assistant's "current_temperature_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "current_temperature"
+                                attribute from it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -683,23 +702,24 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             fanModeCommandTemplate:
-                              description: Home Assistant's "fan_mode_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to fan_mode_command_topic.
                               type: string
                             fanModeCommandTopic:
-                              description: Home Assistant's "fan_mode_command_topic"
-                                option.
+                              description: Entity.SetFanMode publishes to it.
                               type: string
                             fanModeStateTemplate:
-                              description: Home Assistant's "fan_mode_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                fan_mode_state_topic when reading state.
                               type: string
                             fanModeStateTopic:
-                              description: Home Assistant's "fan_mode_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "fan_mode"
+                                attribute from it.
                               type: string
                             fanModes:
                               description: List of fan modes this climate is capable
@@ -724,8 +744,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             maxHumidity:
                               description: The maximum target humidity that can be
@@ -744,22 +765,25 @@ spec:
                                 be set.
                               type: number
                             modeCommandTemplate:
-                              description: Home Assistant's "mode_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to mode_command_topic.
                               type: string
                             modeCommandTopic:
-                              description: Home Assistant's "mode_command_topic" option.
+                              description: Entity.SetHVACMode publishes to it.
                               type: string
                             modeStateTemplate:
-                              description: Home Assistant's "mode_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                mode_state_topic when reading state.
                               type: string
                             modeStateTopic:
-                              description: Home Assistant's "mode_state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             modes:
-                              description: 'Default: [ "auto", "off", "cool", "heat",
-                                "dry", "fan_only" ]'
+                              description: 'Allowed: "off", "heat", "cool", "heat_cool",
+                                "auto", "dry", "fan_only".'
                               items:
                                 type: string
                               type: array
@@ -785,35 +809,37 @@ spec:
                               description: The payload that represents the "on" state.
                               type: string
                             powerCommandTemplate:
-                              description: Home Assistant's "power_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to power_command_topic.
                               type: string
                             powerCommandTopic:
-                              description: Home Assistant's "power_command_topic"
-                                option.
+                              description: Entity.TurnOff publishes to it.
                               type: string
                             precision:
                               description: The precision in degrees the thermostat
                                 is working at.
                               type: number
                             presetModeCommandTemplate:
-                              description: Home Assistant's "preset_mode_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to preset_mode_command_topic.
                               type: string
                             presetModeCommandTopic:
-                              description: Home Assistant's "preset_mode_command_topic"
-                                option.
+                              description: Entity.SetPresetMode publishes to it.
                               type: string
                             presetModeStateTopic:
-                              description: Home Assistant's "preset_mode_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "preset_mode"
+                                attribute from it.
                               type: string
                             presetModeValueTemplate:
-                              description: Home Assistant's "preset_mode_value_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                preset_mode_state_topic when reading state.
                               type: string
                             presetModes:
-                              description: Home Assistant's "preset_modes" option.
+                              description: Over MQTT, Entity reports it as the "preset_modes"
+                                attribute.
                               items:
                                 type: string
                               type: array
@@ -824,20 +850,22 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             swingHorizontalModeCommandTemplate:
-                              description: Home Assistant's "swing_horizontal_mode_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to swing_horizontal_mode_command_topic.
                               type: string
                             swingHorizontalModeCommandTopic:
-                              description: Home Assistant's "swing_horizontal_mode_command_topic"
-                                option.
+                              description: Entity.SetSwingHorizontalMode publishes
+                                to it.
                               type: string
                             swingHorizontalModeStateTemplate:
-                              description: Home Assistant's "swing_horizontal_mode_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                swing_horizontal_mode_state_topic when reading state.
                               type: string
                             swingHorizontalModeStateTopic:
-                              description: Home Assistant's "swing_horizontal_mode_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "swing_horizontal_mode"
+                                attribute from it.
                               type: string
                             swingHorizontalModes:
                               description: List of horizontal swing modes this climate
@@ -846,20 +874,21 @@ spec:
                                 type: string
                               type: array
                             swingModeCommandTemplate:
-                              description: Home Assistant's "swing_mode_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to swing_mode_command_topic.
                               type: string
                             swingModeCommandTopic:
-                              description: Home Assistant's "swing_mode_command_topic"
-                                option.
+                              description: Entity.SetSwingMode publishes to it.
                               type: string
                             swingModeStateTemplate:
-                              description: Home Assistant's "swing_mode_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                swing_mode_state_topic when reading state.
                               type: string
                             swingModeStateTopic:
-                              description: Home Assistant's "swing_mode_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "swing_mode"
+                                attribute from it.
                               type: string
                             swingModes:
                               description: List of swing modes this climate is capable
@@ -868,72 +897,76 @@ spec:
                                 type: string
                               type: array
                             targetHumidityCommandTemplate:
-                              description: Home Assistant's "target_humidity_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to target_humidity_command_topic.
                               type: string
                             targetHumidityCommandTopic:
-                              description: Home Assistant's "target_humidity_command_topic"
-                                option.
+                              description: Entity.SetHumidity publishes to it.
                               type: string
                             targetHumidityStateTemplate:
-                              description: Home Assistant's "target_humidity_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                target_humidity_state_topic when reading state.
                               type: string
                             targetHumidityStateTopic:
-                              description: Home Assistant's "target_humidity_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "humidity"
+                                attribute from it.
                               type: string
                             tempStep:
                               description: The target temperature step in degrees
                                 Celsius or Fahrenheit.
                               type: number
                             temperatureCommandTemplate:
-                              description: Home Assistant's "temperature_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to temperature_command_topic.
                               type: string
                             temperatureCommandTopic:
-                              description: Home Assistant's "temperature_command_topic"
-                                option.
+                              description: Entity.SetTemperature publishes to it.
                               type: string
                             temperatureHighCommandTemplate:
                               description: Home Assistant's "temperature_high_command_template"
                                 option.
                               type: string
                             temperatureHighCommandTopic:
-                              description: Home Assistant's "temperature_high_command_topic"
-                                option.
+                              description: Entity.SetTemperatureRange publishes to
+                                it.
                               type: string
                             temperatureHighStateTemplate:
                               description: Home Assistant's "temperature_high_state_template"
                                 option.
                               type: string
                             temperatureHighStateTopic:
-                              description: Home Assistant's "temperature_high_state_topic"
-                                option.
+                              description: |-
+                                The library does not use it: it reports a value only a setter with several
+                                parameters sets, which is not decoded yet.
                               type: string
                             temperatureLowCommandTemplate:
                               description: Home Assistant's "temperature_low_command_template"
                                 option.
                               type: string
                             temperatureLowCommandTopic:
-                              description: Home Assistant's "temperature_low_command_topic"
-                                option.
+                              description: Entity.SetTemperatureRange publishes to
+                                it.
                               type: string
                             temperatureLowStateTemplate:
                               description: Home Assistant's "temperature_low_state_template"
                                 option.
                               type: string
                             temperatureLowStateTopic:
-                              description: Home Assistant's "temperature_low_state_topic"
-                                option.
+                              description: |-
+                                The library does not use it: it reports a value only a setter with several
+                                parameters sets, which is not decoded yet.
                               type: string
                             temperatureStateTemplate:
-                              description: Home Assistant's "temperature_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                temperature_state_topic when reading state.
                               type: string
                             temperatureStateTopic:
-                              description: Home Assistant's "temperature_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "temperature"
+                                attribute from it.
                               type: string
                             temperatureUnit:
                               description: This determines the native unit of measurement
@@ -943,7 +976,9 @@ spec:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                It applies to every state topic without a template of its own; Entity
+                                skips those topics when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -990,8 +1025,15 @@ spec:
                               description: Topic to receive the availability payload
                                 on.
                               type: string
+                            closedTiltPositions:
+                              description: |-
+                                Allowed: 0, 100. Over MQTT, Entity reports it as the
+                                "closed_tilt_positions" attribute.
+                              items:
+                                type: integer
+                              type: array
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.CloseCover publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -1011,7 +1053,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -1026,12 +1068,17 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
                               type: string
+                            openTiltPosition:
+                              description: Over MQTT, Entity reports it as the "open_tilt_position"
+                                attribute.
+                              type: integer
                             optimistic:
                               description: 'Default: false'
                               type: boolean
@@ -1049,10 +1096,10 @@ spec:
                                 'offline').
                               type: string
                             payloadOpen:
-                              description: 'Default: "OPEN"'
+                              description: Entity.OpenCover publishes it.
                               type: string
                             payloadStop:
-                              description: 'Default: "STOP"'
+                              description: Entity.StopCover publishes it.
                               type: string
                             payloadStopTilt:
                               description: The payload sent when a "stop tilt" command
@@ -1065,10 +1112,13 @@ spec:
                               description: 'Default: 100'
                               type: integer
                             positionTemplate:
-                              description: Home Assistant's "position_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                position_topic when reading state.
                               type: string
                             positionTopic:
-                              description: Home Assistant's "position_topic" option.
+                              description: Over MQTT, Entity reads the "current_position"
+                                attribute from it.
                               type: string
                             qos:
                               description: 'Default: 0'
@@ -1077,11 +1127,12 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             setPositionTemplate:
-                              description: Home Assistant's "set_position_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to set_position_topic.
                               type: string
                             setPositionTopic:
-                              description: Home Assistant's "set_position_topic" option.
+                              description: Entity.SetPosition publishes to it.
                               type: string
                             stateClosed:
                               description: |-
@@ -1108,7 +1159,8 @@ spec:
                                 state (for covers that do not report "open"/"closed" state).
                               type: string
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             tiltClosedValue:
                               description: |-
@@ -1116,12 +1168,17 @@ spec:
                                 tilt is closed.
                               type: integer
                             tiltCommandTemplate:
-                              description: Home Assistant's "tilt_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to tilt_command_topic.
                               type: string
                             tiltCommandTopic:
-                              description: Home Assistant's "tilt_command_topic" option.
+                              description: Entity.SetTiltPosition publishes to it.
                               type: string
+                            tiltEndAngle:
+                              description: Over MQTT, Entity reports it as the "tilt_end_angle"
+                                attribute.
+                              type: integer
                             tiltMax:
                               description: The maximum tilt value.
                               type: integer
@@ -1136,18 +1193,26 @@ spec:
                             tiltOptimistic:
                               description: 'Default: false'
                               type: boolean
+                            tiltStartAngle:
+                              description: Over MQTT, Entity reports it as the "tilt_start_angle"
+                                attribute.
+                              type: integer
                             tiltStatusTemplate:
-                              description: Home Assistant's "tilt_status_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                tilt_status_topic when reading state.
                               type: string
                             tiltStatusTopic:
-                              description: Home Assistant's "tilt_status_topic" option.
+                              description: Over MQTT, Entity reads the "current_tilt_position"
+                                attribute from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -1195,10 +1260,12 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.SetValue publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -1213,7 +1280,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -1228,8 +1295,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -1253,13 +1321,16 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -1307,10 +1378,12 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.SetValue publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -1325,7 +1398,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -1340,8 +1413,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -1365,7 +1439,8 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             timezone:
                               description: Home Assistant's "timezone" option.
@@ -1374,7 +1449,9 @@ spec:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -1435,7 +1512,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -1450,8 +1527,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -1482,13 +1560,16 @@ spec:
                                 "bluetooth_le".'
                               type: string
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -1585,10 +1666,11 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             eventTypes:
-                              description: Home Assistant's "event_types" option.
+                              description: Over MQTT, Entity reports it as the "event_types"
+                                attribute.
                               items:
                                 type: string
                               type: array
@@ -1605,8 +1687,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -1624,13 +1707,16 @@ spec:
                               description: 'Default: 0'
                               type: integer
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -1678,29 +1764,32 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.TurnOff publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
                               type: string
                             directionCommandTemplate:
-                              description: Home Assistant's "direction_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to direction_command_topic.
                               type: string
                             directionCommandTopic:
-                              description: Home Assistant's "direction_command_topic"
-                                option.
+                              description: Entity.SetDirection publishes to it.
                               type: string
                             directionStateTopic:
-                              description: Home Assistant's "direction_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "direction"
+                                attribute from it.
                               type: string
                             directionValueTemplate:
-                              description: Home Assistant's "direction_value_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                direction_state_topic when reading state.
                               type: string
                             enabledByDefault:
                               description: 'Default: true'
@@ -1712,7 +1801,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -1727,8 +1816,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -1741,16 +1831,18 @@ spec:
                                 option.
                               type: string
                             oscillationCommandTopic:
-                              description: Home Assistant's "oscillation_command_topic"
-                                option.
+                              description: |-
+                                The library does not use it: a boolean over payloads the config chooses,
+                                which no setter can pick between.
                               type: string
                             oscillationStateTopic:
-                              description: Home Assistant's "oscillation_state_topic"
-                                option.
+                              description: Over MQTT, Entity watches it but does not
+                                decode its payload.
                               type: string
                             oscillationValueTemplate:
-                              description: Home Assistant's "oscillation_value_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                oscillation_state_topic when reading state.
                               type: string
                             payloadAvailable:
                               description: The payload that indicates the device is
@@ -1786,39 +1878,42 @@ spec:
                                 unknown when received at the preset mode state topic.
                               type: string
                             percentageCommandTemplate:
-                              description: Home Assistant's "percentage_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to percentage_command_topic.
                               type: string
                             percentageCommandTopic:
-                              description: Home Assistant's "percentage_command_topic"
-                                option.
+                              description: Entity.SetPercentage publishes to it.
                               type: string
                             percentageStateTopic:
-                              description: Home Assistant's "percentage_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "percentage"
+                                attribute from it.
                               type: string
                             percentageValueTemplate:
-                              description: Home Assistant's "percentage_value_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                percentage_state_topic when reading state.
                               type: string
                             presetModeCommandTemplate:
-                              description: Home Assistant's "preset_mode_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to preset_mode_command_topic.
                               type: string
                             presetModeCommandTopic:
-                              description: Home Assistant's "preset_mode_command_topic"
-                                option.
+                              description: Entity.SetPresetMode publishes to it.
                               type: string
                             presetModeStateTopic:
-                              description: Home Assistant's "preset_mode_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "preset_mode"
+                                attribute from it.
                               type: string
                             presetModeValueTemplate:
-                              description: Home Assistant's "preset_mode_value_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                preset_mode_state_topic when reading state.
                               type: string
                             presetModes:
-                              description: Home Assistant's "preset_modes" option.
+                              description: Over MQTT, Entity reports it as the "preset_modes"
+                                attribute.
                               items:
                                 type: string
                               type: array
@@ -1838,11 +1933,13 @@ spec:
                                 - 1 represents 0 %).
                               type: integer
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             stateValueTemplate:
-                              description: Home Assistant's "state_value_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
@@ -1855,10 +1952,13 @@ spec:
                           description: Humidifier configures a "humidifier" entity.
                           properties:
                             actionTemplate:
-                              description: Home Assistant's "action_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                action_topic when reading state.
                               type: string
                             actionTopic:
-                              description: Home Assistant's "action_topic" option.
+                              description: Over MQTT, Entity reads the "action" attribute
+                                from it.
                               type: string
                             availability:
                               description: Home Assistant's "availability" option.
@@ -1899,18 +1999,21 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.TurnOff publishes to it.
                               type: string
                             currentHumidityTemplate:
-                              description: Home Assistant's "current_humidity_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                current_humidity_topic when reading state.
                               type: string
                             currentHumidityTopic:
-                              description: Home Assistant's "current_humidity_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "current_humidity"
+                                attribute from it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -1929,7 +2032,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -1944,8 +2047,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             maxHumidity:
                               description: The maximum target humidity that can be
@@ -1956,21 +2060,25 @@ spec:
                                 set.
                               type: number
                             modeCommandTemplate:
-                              description: Home Assistant's "mode_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to mode_command_topic.
                               type: string
                             modeCommandTopic:
-                              description: Home Assistant's "mode_command_topic" option.
+                              description: Entity.SetMode publishes to it.
                               type: string
                             modeStateTemplate:
-                              description: Home Assistant's "mode_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                mode_state_topic when reading state.
                               type: string
                             modeStateTopic:
-                              description: Home Assistant's "mode_state_topic" option.
+                              description: Over MQTT, Entity reads the "mode" attribute
+                                from it.
                               type: string
                             modes:
-                              description: Home Assistant's "modes" option.
+                              description: Over MQTT, Entity reports it as the "available_modes"
+                                attribute.
                               items:
                                 type: string
                               type: array
@@ -2008,27 +2116,30 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             stateValueTemplate:
-                              description: Home Assistant's "state_value_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             targetHumidityCommandTemplate:
-                              description: Home Assistant's "target_humidity_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to target_humidity_command_topic.
                               type: string
                             targetHumidityCommandTopic:
-                              description: Home Assistant's "target_humidity_command_topic"
-                                option.
+                              description: Entity.SetHumidity publishes to it.
                               type: string
                             targetHumidityStateTemplate:
-                              description: Home Assistant's "target_humidity_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                target_humidity_state_topic when reading state.
                               type: string
                             targetHumidityStateTopic:
-                              description: Home Assistant's "target_humidity_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "humidity"
+                                attribute from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
@@ -2095,7 +2206,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -2110,15 +2221,18 @@ spec:
                                 data.
                               type: string
                             imageTopic:
-                              description: Home Assistant's "image_topic" option.
+                              description: |-
+                                The library does not use it: carries image bytes or their URL, which have
+                                no state representation.
                               type: string
                             jsonAttributesTemplate:
                               description: Home Assistant's "json_attributes_template"
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -2142,7 +2256,8 @@ spec:
                               description: Home Assistant's "url_template" option.
                               type: string
                             urlTopic:
-                              description: Home Assistant's "url_topic" option.
+                              description: NewDevice defaults it to <base>/url unless
+                                image_topic is set.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -2208,7 +2323,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -2223,8 +2338,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -2264,12 +2380,13 @@ spec:
                           description: LawnMower configures a "lawn_mower" entity.
                           properties:
                             activityStateTopic:
-                              description: Home Assistant's "activity_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             activityValueTemplate:
-                              description: Home Assistant's "activity_value_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                activity_state_topic when reading state.
                               type: string
                             availability:
                               description: Home Assistant's "availability" option.
@@ -2313,11 +2430,12 @@ spec:
                               description: Home Assistant's "default_entity_id" option.
                               type: string
                             dockCommandTemplate:
-                              description: Home Assistant's "dock_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to dock_command_topic.
                               type: string
                             dockCommandTopic:
-                              description: Home Assistant's "dock_command_topic" option.
+                              description: Entity.Dock publishes to it.
                               type: string
                             enabledByDefault:
                               description: 'Default: true'
@@ -2329,7 +2447,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -2344,8 +2462,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -2354,12 +2473,12 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             pauseCommandTemplate:
-                              description: Home Assistant's "pause_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to pause_command_topic.
                               type: string
                             pauseCommandTopic:
-                              description: Home Assistant's "pause_command_topic"
-                                option.
+                              description: Entity.Pause publishes to it.
                               type: string
                             payloadAvailable:
                               description: The payload that indicates the device is
@@ -2377,19 +2496,20 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             startMowingCommandTemplate:
-                              description: Home Assistant's "start_mowing_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to start_mowing_command_topic.
                               type: string
                             startMowingCommandTopic:
-                              description: Home Assistant's "start_mowing_command_topic"
-                                option.
+                              description: Entity.StartMowing publishes to it.
                               type: string
                             stopCommandTemplate:
-                              description: Home Assistant's "stop_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to stop_command_topic.
                               type: string
                             stopCommandTopic:
-                              description: Home Assistant's "stop_command_topic" option.
+                              description: Entity.Stop publishes to it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
@@ -2499,7 +2619,7 @@ spec:
                               description: Only in the template variant.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.TurnOff publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -2538,7 +2658,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             flash:
                               description: Enable the flash feature for this light.
@@ -2578,8 +2698,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             maxKelvin:
                               description: The maximum color temperature in Kelvin.
@@ -2669,7 +2790,8 @@ spec:
                               description: Only in the template variant.
                               type: string
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             stateValueTemplate:
                               description: Only in the basic variant.
@@ -2751,13 +2873,16 @@ spec:
                                 on.
                               type: string
                             codeFormat:
-                              description: Home Assistant's "code_format" option.
+                              description: Over MQTT, Entity reports it as the "code_format"
+                                attribute.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.Lock publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -2772,7 +2897,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -2787,8 +2912,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -2810,7 +2936,7 @@ spec:
                                 'offline').
                               type: string
                             payloadOpen:
-                              description: Home Assistant's "payload_open" option.
+                              description: Entity.Open publishes it.
                               type: string
                             payloadReset:
                               description: 'Default: "None"'
@@ -2850,7 +2976,8 @@ spec:
                                 state.
                               type: string
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             stateUnlocked:
                               description: |-
@@ -2866,7 +2993,9 @@ spec:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -2917,7 +3046,7 @@ spec:
                               description: Home Assistant's "command_template" option.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: NewDevice defaults it to <base>/set.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -2932,7 +3061,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -2947,8 +3076,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -3017,10 +3147,12 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.SetValue publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -3041,7 +3173,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -3056,14 +3188,17 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             max:
-                              description: 'Default: 100.0'
+                              description: Over MQTT, Entity reports it as the "max"
+                                attribute.
                               type: number
                             min:
-                              description: 'Default: 0.0'
+                              description: Over MQTT, Entity reports it as the "min"
+                                attribute.
                               type: number
                             mode:
                               description: 'Allowed: "auto", "box", "slider".'
@@ -3093,11 +3228,13 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             step:
-                              description: 'Step value. Smallest value 0.001. Default:
-                                1.0'
+                              description: |-
+                                Step value. Smallest value 0.001. Over MQTT, Entity reports it as the
+                                "step" attribute. Default: 1.0
                               type: number
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
@@ -3106,7 +3243,9 @@ spec:
                               description: Defines the unit of measurement, if any.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -3154,7 +3293,7 @@ spec:
                                 on.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.TurnOn publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -3169,7 +3308,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -3184,8 +3323,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -3257,10 +3397,12 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.SetOption publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -3275,7 +3417,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -3290,8 +3432,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -3300,7 +3443,8 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             options:
-                              description: Home Assistant's "options" option.
+                              description: Over MQTT, Entity reports it as the "options"
+                                attribute.
                               items:
                                 type: string
                               type: array
@@ -3320,13 +3464,16 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -3392,7 +3539,7 @@ spec:
                               description: Home Assistant's "entity_category" option.
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             expireAfter:
                               description: Home Assistant's "expire_after" option.
@@ -3413,8 +3560,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             lastResetValueTemplate:
                               description: Home Assistant's "last_reset_value_template"
@@ -3424,7 +3572,8 @@ spec:
                               description: Home Assistant's "name" option.
                               type: string
                             options:
-                              description: Home Assistant's "options" option.
+                              description: Over MQTT, Entity reports it as the "options"
+                                attribute.
                               items:
                                 type: string
                               type: array
@@ -3445,7 +3594,8 @@ spec:
                                 "total", "total_increasing".'
                               type: string
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             suggestedDisplayPrecision:
                               description: Home Assistant's "suggested_display_precision"
@@ -3458,7 +3608,9 @@ spec:
                               description: Defines the unit of measurement, if any.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -3515,10 +3667,12 @@ spec:
                                 option.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.TurnOff publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -3533,7 +3687,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -3548,8 +3702,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -3587,11 +3742,13 @@ spec:
                                 "on" state.
                               type: string
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             stateValueTemplate:
-                              description: Home Assistant's "state_value_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             supportDuration:
                               description: 'Default: true'
@@ -3648,10 +3805,12 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.TurnOff publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -3669,7 +3828,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -3684,8 +3843,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -3723,13 +3883,16 @@ spec:
                                 "on" state.
                               type: string
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -3798,10 +3961,12 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.SetValue publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -3816,7 +3981,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -3831,14 +3996,17 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             max:
-                              description: 'Default: 255'
+                              description: Over MQTT, Entity reports it as the "max"
+                                attribute.
                               type: integer
                             min:
-                              description: 'Default: 0'
+                              description: Over MQTT, Entity reports it as the "min"
+                                attribute.
                               type: integer
                             mode:
                               description: 'Allowed: "text", "password".'
@@ -3868,13 +4036,16 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -3922,10 +4093,12 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.SetValue publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -3940,7 +4113,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -3955,8 +4128,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -3980,13 +4154,16 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -4034,16 +4211,19 @@ spec:
                                 on.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.Install publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
                               type: string
                             deviceClass:
-                              description: 'Allowed: "firmware".'
+                              description: |-
+                                Allowed: "firmware". Over MQTT, Entity reports it as the "device_class"
+                                attribute.
                               type: string
                             displayPrecision:
-                              description: 'Default: 0'
+                              description: Over MQTT, Entity reports it as the "display_precision"
+                                attribute.
                               type: integer
                             enabledByDefault:
                               description: 'Default: true'
@@ -4055,7 +4235,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -4070,16 +4250,18 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             latestVersionTemplate:
                               description: Home Assistant's "latest_version_template"
                                 option.
                               type: string
                             latestVersionTopic:
-                              description: Home Assistant's "latest_version_topic"
-                                option.
+                              description: |-
+                                The library does not use it: the latest version is reported in the state
+                                document.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -4089,7 +4271,7 @@ spec:
                                 available (defaults to 'online').
                               type: string
                             payloadInstall:
-                              description: Home Assistant's "payload_install" option.
+                              description: Entity.Install publishes it.
                               type: string
                             payloadNotAvailable:
                               description: |-
@@ -4100,25 +4282,31 @@ spec:
                               description: 'Default: 0'
                               type: integer
                             releaseSummary:
-                              description: Home Assistant's "release_summary" option.
+                              description: Over MQTT, Entity reports it as the "release_summary"
+                                attribute.
                               type: string
                             releaseUrl:
-                              description: Home Assistant's "release_url" option.
+                              description: Over MQTT, Entity reports it as the "release_url"
+                                attribute.
                               type: string
                             retain:
                               description: 'Default: false'
                               type: boolean
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             title:
-                              description: Home Assistant's "title" option.
+                              description: Over MQTT, Entity reports it as the "title"
+                                attribute.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -4170,11 +4358,11 @@ spec:
                                 option.
                               type: string
                             cleanSegmentsCommandTopic:
-                              description: Home Assistant's "clean_segments_command_topic"
-                                option.
+                              description: 'The library does not use it: not offered
+                                yet.'
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.CleanSpot publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -4189,10 +4377,11 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             fanSpeedList:
-                              description: Home Assistant's "fan_speed_list" option.
+                              description: Over MQTT, Entity reports it as the "fan_speed_list"
+                                attribute.
                               items:
                                 type: string
                               type: array
@@ -4209,8 +4398,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -4220,10 +4410,10 @@ spec:
                                 available (defaults to 'online').
                               type: string
                             payloadCleanSpot:
-                              description: 'Default: "clean_spot"'
+                              description: Entity.CleanSpot publishes it.
                               type: string
                             payloadLocate:
-                              description: 'Default: "locate"'
+                              description: Entity.Locate publishes it.
                               type: string
                             payloadNotAvailable:
                               description: |-
@@ -4231,16 +4421,16 @@ spec:
                                 'offline').
                               type: string
                             payloadPause:
-                              description: 'Default: "pause"'
+                              description: Entity.Pause publishes it.
                               type: string
                             payloadReturnToBase:
-                              description: 'Default: "return_to_base"'
+                              description: Entity.ReturnToBase publishes it.
                               type: string
                             payloadStart:
-                              description: 'Default: "start"'
+                              description: Entity.Start publishes it.
                               type: string
                             payloadStop:
-                              description: 'Default: "stop"'
+                              description: Entity.Stop publishes it.
                               type: string
                             qos:
                               description: 'Default: 0'
@@ -4249,14 +4439,16 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             sendCommandTopic:
-                              description: Home Assistant's "send_command_topic" option.
+                              description: 'The library does not use it: not offered
+                                yet.'
                               type: string
                             setFanSpeedTopic:
-                              description: Home Assistant's "set_fan_speed_topic"
-                                option.
+                              description: Entity.SetFanSpeed publishes to it.
                               type: string
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: |-
+                                The library does not use it: carries a JSON document, which is not decoded
+                                yet.
                               type: string
                             supportedFeatures:
                               description: The features that the entity supports.
@@ -4312,10 +4504,12 @@ spec:
                                 on.
                               type: string
                             commandTemplate:
-                              description: Home Assistant's "command_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to command_topic.
                               type: string
                             commandTopic:
-                              description: Home Assistant's "command_topic" option.
+                              description: Entity.SetPosition publishes to it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -4333,7 +4527,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -4348,8 +4542,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             name:
                               description: Home Assistant's "name" option.
@@ -4371,10 +4566,10 @@ spec:
                                 'offline').
                               type: string
                             payloadOpen:
-                              description: Home Assistant's "payload_open" option.
+                              description: Entity.OpenValve publishes it.
                               type: string
                             payloadStop:
-                              description: Home Assistant's "payload_stop" option.
+                              description: Entity.StopValve publishes it.
                               type: string
                             positionClosed:
                               description: 'Default: 0'
@@ -4413,13 +4608,16 @@ spec:
                                 state.
                               type: string
                             stateTopic:
-                              description: Home Assistant's "state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             uniqueId:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                state_topic when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'
@@ -4467,12 +4665,13 @@ spec:
                                 on.
                               type: string
                             currentTemperatureTemplate:
-                              description: Home Assistant's "current_temperature_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                current_temperature_topic when reading state.
                               type: string
                             currentTemperatureTopic:
-                              description: Home Assistant's "current_temperature_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "current_temperature"
+                                attribute from it.
                               type: string
                             defaultEntityId:
                               description: Home Assistant's "default_entity_id" option.
@@ -4487,7 +4686,7 @@ spec:
                               description: 'Allowed: "config", "diagnostic".'
                               type: string
                             entityPicture:
-                              description: An URL to a picture to be assigned.
+                              description: A URL to a picture to be assigned.
                               type: string
                             group:
                               description: Home Assistant's "group" option.
@@ -4506,8 +4705,9 @@ spec:
                                 option.
                               type: string
                             jsonAttributesTopic:
-                              description: Home Assistant's "json_attributes_topic"
-                                option.
+                              description: |-
+                                The library does not use it: extra attributes in a JSON document, which is
+                                not offered yet.
                               type: string
                             maxTemp:
                               description: The maximum target temperature that can
@@ -4518,23 +4718,25 @@ spec:
                                 be set.
                               type: number
                             modeCommandTemplate:
-                              description: Home Assistant's "mode_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to mode_command_topic.
                               type: string
                             modeCommandTopic:
-                              description: Home Assistant's "mode_command_topic" option.
+                              description: Entity.SetOperationMode publishes to it.
                               type: string
                             modeStateTemplate:
-                              description: Home Assistant's "mode_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                mode_state_topic when reading state.
                               type: string
                             modeStateTopic:
-                              description: Home Assistant's "mode_state_topic" option.
+                              description: Over MQTT, Entity reads the entity state
+                                from it.
                               type: string
                             modes:
-                              description: |-
-                                Default: [ "eco", "electric", "gas", "heat_pump", "high_demand",
-                                "performance", "off" ]
+                              description: Over MQTT, Entity reports it as the "operation_list"
+                                attribute.
                               items:
                                 type: string
                               type: array
@@ -4560,12 +4762,12 @@ spec:
                               description: The payload that represents the "on" state.
                               type: string
                             powerCommandTemplate:
-                              description: Home Assistant's "power_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to power_command_topic.
                               type: string
                             powerCommandTopic:
-                              description: Home Assistant's "power_command_topic"
-                                option.
+                              description: Entity.TurnOff publishes to it.
                               type: string
                             precision:
                               description: The precision in degrees the thermostat
@@ -4578,20 +4780,21 @@ spec:
                               description: 'Default: false'
                               type: boolean
                             temperatureCommandTemplate:
-                              description: Home Assistant's "temperature_command_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity refuses to
+                                publish to temperature_command_topic.
                               type: string
                             temperatureCommandTopic:
-                              description: Home Assistant's "temperature_command_topic"
-                                option.
+                              description: Entity.SetTemperature publishes to it.
                               type: string
                             temperatureStateTemplate:
-                              description: Home Assistant's "temperature_state_template"
-                                option.
+                              description: |-
+                                Only Home Assistant renders templates: with it set, Entity skips
+                                temperature_state_topic when reading state.
                               type: string
                             temperatureStateTopic:
-                              description: Home Assistant's "temperature_state_topic"
-                                option.
+                              description: Over MQTT, Entity reads the "temperature"
+                                attribute from it.
                               type: string
                             temperatureUnit:
                               description: This determines the native unit of measurement
@@ -4601,7 +4804,9 @@ spec:
                               description: Home Assistant's "unique_id" option.
                               type: string
                             valueTemplate:
-                              description: Home Assistant's "value_template" option.
+                              description: |-
+                                It applies to every state topic without a template of its own; Entity
+                                skips those topics when reading state.
                               type: string
                             visibleByDefault:
                               description: 'Default: true'

@@ -63,10 +63,11 @@ type AlarmControlPanelConfig struct {
 	// If set, the code is required to manually trigger the alarm.
 	// +optional
 	CodeTriggerRequired *bool `json:"codeTriggerRequired,omitempty"`
-	// Default: "{{action}}"
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.AlarmArmAway publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -81,7 +82,7 @@ type AlarmControlPanelConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -93,7 +94,8 @@ type AlarmControlPanelConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -117,7 +119,7 @@ type AlarmControlPanelConfig struct {
 	// The payload that indicates the device is available (defaults to 'online').
 	// +optional
 	PayloadAvailable *string `json:"payloadAvailable,omitempty"`
-	// Default: "DISARM"
+	// Entity.AlarmDisarm publishes it.
 	// +optional
 	PayloadDisarm *string `json:"payloadDisarm,omitempty"`
 	// The payload that indicates the device is not available (defaults to
@@ -133,7 +135,7 @@ type AlarmControlPanelConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// The features that the entity supports.
@@ -142,7 +144,8 @@ type AlarmControlPanelConfig struct {
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -302,7 +305,7 @@ type BinarySensorConfig struct {
 	// Home Assistant's "entity_category" option.
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "expire_after" option.
@@ -320,7 +323,8 @@ type BinarySensorConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -347,13 +351,14 @@ type BinarySensorConfig struct {
 	// Default: 0
 	// +optional
 	Qos *int `json:"qos,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -469,10 +474,11 @@ type ButtonConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.Press publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -490,7 +496,7 @@ type ButtonConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -502,7 +508,8 @@ type ButtonConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -643,7 +650,7 @@ type CameraConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -658,7 +665,8 @@ type CameraConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -674,7 +682,7 @@ type CameraConfig struct {
 	// Default: 0
 	// +optional
 	Qos *int `json:"qos,omitempty"`
-	// Home Assistant's "topic" option.
+	// NewDevice defaults it to <base>/image.
 	// +optional
 	Topic *string `json:"topic,omitempty"`
 	// Home Assistant's "unique_id" option.
@@ -763,10 +771,11 @@ func (c *CameraConfig) ToMQTT() map[string]any {
 
 // ClimateConfig is the Home Assistant MQTT configuration of a climate entity.
 type ClimateConfig struct {
-	// Home Assistant's "action_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// action_topic when reading state.
 	// +optional
 	ActionTemplate *string `json:"actionTemplate,omitempty"`
-	// Home Assistant's "action_topic" option.
+	// Over MQTT, Entity reads the "hvac_action" attribute from it.
 	// +optional
 	ActionTopic *string `json:"actionTopic,omitempty"`
 	// Home Assistant's "availability" option.
@@ -781,16 +790,18 @@ type ClimateConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "current_humidity_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// current_humidity_topic when reading state.
 	// +optional
 	CurrentHumidityTemplate *string `json:"currentHumidityTemplate,omitempty"`
-	// Home Assistant's "current_humidity_topic" option.
+	// Over MQTT, Entity reads the "current_humidity" attribute from it.
 	// +optional
 	CurrentHumidityTopic *string `json:"currentHumidityTopic,omitempty"`
-	// Home Assistant's "current_temperature_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// current_temperature_topic when reading state.
 	// +optional
 	CurrentTemperatureTemplate *string `json:"currentTemperatureTemplate,omitempty"`
-	// Home Assistant's "current_temperature_topic" option.
+	// Over MQTT, Entity reads the "current_temperature" attribute from it.
 	// +optional
 	CurrentTemperatureTopic *string `json:"currentTemperatureTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -805,19 +816,21 @@ type ClimateConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
-	// Home Assistant's "fan_mode_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to fan_mode_command_topic.
 	// +optional
 	FanModeCommandTemplate *string `json:"fanModeCommandTemplate,omitempty"`
-	// Home Assistant's "fan_mode_command_topic" option.
+	// Entity.SetFanMode publishes to it.
 	// +optional
 	FanModeCommandTopic *string `json:"fanModeCommandTopic,omitempty"`
-	// Home Assistant's "fan_mode_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// fan_mode_state_topic when reading state.
 	// +optional
 	FanModeStateTemplate *string `json:"fanModeStateTemplate,omitempty"`
-	// Home Assistant's "fan_mode_state_topic" option.
+	// Over MQTT, Entity reads the "fan_mode" attribute from it.
 	// +optional
 	FanModeStateTopic *string `json:"fanModeStateTopic,omitempty"`
 	// List of fan modes this climate is capable of running at.
@@ -835,7 +848,8 @@ type ClimateConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// The maximum target humidity that can be set.
@@ -850,19 +864,21 @@ type ClimateConfig struct {
 	// The minimum target temperature that can be set.
 	// +optional
 	MinTemp *float64 `json:"minTemp,omitempty"`
-	// Home Assistant's "mode_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to mode_command_topic.
 	// +optional
 	ModeCommandTemplate *string `json:"modeCommandTemplate,omitempty"`
-	// Home Assistant's "mode_command_topic" option.
+	// Entity.SetHVACMode publishes to it.
 	// +optional
 	ModeCommandTopic *string `json:"modeCommandTopic,omitempty"`
-	// Home Assistant's "mode_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// mode_state_topic when reading state.
 	// +optional
 	ModeStateTemplate *string `json:"modeStateTemplate,omitempty"`
-	// Home Assistant's "mode_state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	ModeStateTopic *string `json:"modeStateTopic,omitempty"`
-	// Default: [ "auto", "off", "cool", "heat", "dry", "fan_only" ]
+	// Allowed: "off", "heat", "cool", "heat_cool", "auto", "dry", "fan_only".
 	// +optional
 	Modes []string `json:"modes,omitempty"`
 	// Home Assistant's "name" option.
@@ -884,28 +900,31 @@ type ClimateConfig struct {
 	// The payload that represents the "on" state.
 	// +optional
 	PayloadOn *string `json:"payloadOn,omitempty"`
-	// Home Assistant's "power_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to power_command_topic.
 	// +optional
 	PowerCommandTemplate *string `json:"powerCommandTemplate,omitempty"`
-	// Home Assistant's "power_command_topic" option.
+	// Entity.TurnOff publishes to it.
 	// +optional
 	PowerCommandTopic *string `json:"powerCommandTopic,omitempty"`
 	// The precision in degrees the thermostat is working at.
 	// +optional
 	Precision *float64 `json:"precision,omitempty"`
-	// Home Assistant's "preset_mode_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to preset_mode_command_topic.
 	// +optional
 	PresetModeCommandTemplate *string `json:"presetModeCommandTemplate,omitempty"`
-	// Home Assistant's "preset_mode_command_topic" option.
+	// Entity.SetPresetMode publishes to it.
 	// +optional
 	PresetModeCommandTopic *string `json:"presetModeCommandTopic,omitempty"`
-	// Home Assistant's "preset_mode_state_topic" option.
+	// Over MQTT, Entity reads the "preset_mode" attribute from it.
 	// +optional
 	PresetModeStateTopic *string `json:"presetModeStateTopic,omitempty"`
-	// Home Assistant's "preset_mode_value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// preset_mode_state_topic when reading state.
 	// +optional
 	PresetModeValueTemplate *string `json:"presetModeValueTemplate,omitempty"`
-	// Home Assistant's "preset_modes" option.
+	// Over MQTT, Entity reports it as the "preset_modes" attribute.
 	// +optional
 	PresetModes []string `json:"presetModes,omitempty"`
 	// Default: 0
@@ -914,85 +933,95 @@ type ClimateConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "swing_horizontal_mode_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to swing_horizontal_mode_command_topic.
 	// +optional
 	SwingHorizontalModeCommandTemplate *string `json:"swingHorizontalModeCommandTemplate,omitempty"`
-	// Home Assistant's "swing_horizontal_mode_command_topic" option.
+	// Entity.SetSwingHorizontalMode publishes to it.
 	// +optional
 	SwingHorizontalModeCommandTopic *string `json:"swingHorizontalModeCommandTopic,omitempty"`
-	// Home Assistant's "swing_horizontal_mode_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// swing_horizontal_mode_state_topic when reading state.
 	// +optional
 	SwingHorizontalModeStateTemplate *string `json:"swingHorizontalModeStateTemplate,omitempty"`
-	// Home Assistant's "swing_horizontal_mode_state_topic" option.
+	// Over MQTT, Entity reads the "swing_horizontal_mode" attribute from it.
 	// +optional
 	SwingHorizontalModeStateTopic *string `json:"swingHorizontalModeStateTopic,omitempty"`
 	// List of horizontal swing modes this climate is capable of running at.
 	// +optional
 	SwingHorizontalModes []string `json:"swingHorizontalModes,omitempty"`
-	// Home Assistant's "swing_mode_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to swing_mode_command_topic.
 	// +optional
 	SwingModeCommandTemplate *string `json:"swingModeCommandTemplate,omitempty"`
-	// Home Assistant's "swing_mode_command_topic" option.
+	// Entity.SetSwingMode publishes to it.
 	// +optional
 	SwingModeCommandTopic *string `json:"swingModeCommandTopic,omitempty"`
-	// Home Assistant's "swing_mode_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// swing_mode_state_topic when reading state.
 	// +optional
 	SwingModeStateTemplate *string `json:"swingModeStateTemplate,omitempty"`
-	// Home Assistant's "swing_mode_state_topic" option.
+	// Over MQTT, Entity reads the "swing_mode" attribute from it.
 	// +optional
 	SwingModeStateTopic *string `json:"swingModeStateTopic,omitempty"`
 	// List of swing modes this climate is capable of running at.
 	// +optional
 	SwingModes []string `json:"swingModes,omitempty"`
-	// Home Assistant's "target_humidity_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to target_humidity_command_topic.
 	// +optional
 	TargetHumidityCommandTemplate *string `json:"targetHumidityCommandTemplate,omitempty"`
-	// Home Assistant's "target_humidity_command_topic" option.
+	// Entity.SetHumidity publishes to it.
 	// +optional
 	TargetHumidityCommandTopic *string `json:"targetHumidityCommandTopic,omitempty"`
-	// Home Assistant's "target_humidity_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// target_humidity_state_topic when reading state.
 	// +optional
 	TargetHumidityStateTemplate *string `json:"targetHumidityStateTemplate,omitempty"`
-	// Home Assistant's "target_humidity_state_topic" option.
+	// Over MQTT, Entity reads the "humidity" attribute from it.
 	// +optional
 	TargetHumidityStateTopic *string `json:"targetHumidityStateTopic,omitempty"`
 	// The target temperature step in degrees Celsius or Fahrenheit.
 	// +optional
 	TempStep *float64 `json:"tempStep,omitempty"`
-	// Home Assistant's "temperature_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to temperature_command_topic.
 	// +optional
 	TemperatureCommandTemplate *string `json:"temperatureCommandTemplate,omitempty"`
-	// Home Assistant's "temperature_command_topic" option.
+	// Entity.SetTemperature publishes to it.
 	// +optional
 	TemperatureCommandTopic *string `json:"temperatureCommandTopic,omitempty"`
 	// Home Assistant's "temperature_high_command_template" option.
 	// +optional
 	TemperatureHighCommandTemplate *string `json:"temperatureHighCommandTemplate,omitempty"`
-	// Home Assistant's "temperature_high_command_topic" option.
+	// Entity.SetTemperatureRange publishes to it.
 	// +optional
 	TemperatureHighCommandTopic *string `json:"temperatureHighCommandTopic,omitempty"`
 	// Home Assistant's "temperature_high_state_template" option.
 	// +optional
 	TemperatureHighStateTemplate *string `json:"temperatureHighStateTemplate,omitempty"`
-	// Home Assistant's "temperature_high_state_topic" option.
+	// The library does not use it: it reports a value only a setter with several
+	// parameters sets, which is not decoded yet.
 	// +optional
 	TemperatureHighStateTopic *string `json:"temperatureHighStateTopic,omitempty"`
 	// Home Assistant's "temperature_low_command_template" option.
 	// +optional
 	TemperatureLowCommandTemplate *string `json:"temperatureLowCommandTemplate,omitempty"`
-	// Home Assistant's "temperature_low_command_topic" option.
+	// Entity.SetTemperatureRange publishes to it.
 	// +optional
 	TemperatureLowCommandTopic *string `json:"temperatureLowCommandTopic,omitempty"`
 	// Home Assistant's "temperature_low_state_template" option.
 	// +optional
 	TemperatureLowStateTemplate *string `json:"temperatureLowStateTemplate,omitempty"`
-	// Home Assistant's "temperature_low_state_topic" option.
+	// The library does not use it: it reports a value only a setter with several
+	// parameters sets, which is not decoded yet.
 	// +optional
 	TemperatureLowStateTopic *string `json:"temperatureLowStateTopic,omitempty"`
-	// Home Assistant's "temperature_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// temperature_state_topic when reading state.
 	// +optional
 	TemperatureStateTemplate *string `json:"temperatureStateTemplate,omitempty"`
-	// Home Assistant's "temperature_state_topic" option.
+	// Over MQTT, Entity reads the "temperature" attribute from it.
 	// +optional
 	TemperatureStateTopic *string `json:"temperatureStateTopic,omitempty"`
 	// This determines the native unit of measurement the MQTT device works with.
@@ -1001,7 +1030,8 @@ type ClimateConfig struct {
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// It applies to every state topic without a template of its own; Entity
+	// skips those topics when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -1279,7 +1309,11 @@ type CoverConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Allowed: 0, 100. Over MQTT, Entity reports it as the
+	// "closed_tilt_positions" attribute.
+	// +optional
+	ClosedTiltPositions []int `json:"closedTiltPositions,omitempty"`
+	// Entity.CloseCover publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -1298,7 +1332,7 @@ type CoverConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -1310,12 +1344,16 @@ type CoverConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
 	// +optional
 	Name *string `json:"name,omitempty"`
+	// Over MQTT, Entity reports it as the "open_tilt_position" attribute.
+	// +optional
+	OpenTiltPosition *int `json:"openTiltPosition,omitempty"`
 	// Default: false
 	// +optional
 	Optimistic *bool `json:"optimistic,omitempty"`
@@ -1329,10 +1367,10 @@ type CoverConfig struct {
 	// 'offline').
 	// +optional
 	PayloadNotAvailable *string `json:"payloadNotAvailable,omitempty"`
-	// Default: "OPEN"
+	// Entity.OpenCover publishes it.
 	// +optional
 	PayloadOpen *string `json:"payloadOpen,omitempty"`
-	// Default: "STOP"
+	// Entity.StopCover publishes it.
 	// +optional
 	PayloadStop *string `json:"payloadStop,omitempty"`
 	// The payload sent when a "stop tilt" command is issued.
@@ -1344,10 +1382,11 @@ type CoverConfig struct {
 	// Default: 100
 	// +optional
 	PositionOpen *int `json:"positionOpen,omitempty"`
-	// Home Assistant's "position_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// position_topic when reading state.
 	// +optional
 	PositionTemplate *string `json:"positionTemplate,omitempty"`
-	// Home Assistant's "position_topic" option.
+	// Over MQTT, Entity reads the "current_position" attribute from it.
 	// +optional
 	PositionTopic *string `json:"positionTopic,omitempty"`
 	// Default: 0
@@ -1356,10 +1395,11 @@ type CoverConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "set_position_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to set_position_topic.
 	// +optional
 	SetPositionTemplate *string `json:"setPositionTemplate,omitempty"`
-	// Home Assistant's "set_position_topic" option.
+	// Entity.SetPosition publishes to it.
 	// +optional
 	SetPositionTopic *string `json:"setPositionTopic,omitempty"`
 	// The payload received at the state topic that represents the "closed"
@@ -1381,19 +1421,23 @@ type CoverConfig struct {
 	// state (for covers that do not report "open"/"closed" state).
 	// +optional
 	StateStopped *string `json:"stateStopped,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// The value that will be sent to the "tilt command topic" when the cover
 	// tilt is closed.
 	// +optional
 	TiltClosedValue *int `json:"tiltClosedValue,omitempty"`
-	// Home Assistant's "tilt_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to tilt_command_topic.
 	// +optional
 	TiltCommandTemplate *string `json:"tiltCommandTemplate,omitempty"`
-	// Home Assistant's "tilt_command_topic" option.
+	// Entity.SetTiltPosition publishes to it.
 	// +optional
 	TiltCommandTopic *string `json:"tiltCommandTopic,omitempty"`
+	// Over MQTT, Entity reports it as the "tilt_end_angle" attribute.
+	// +optional
+	TiltEndAngle *int `json:"tiltEndAngle,omitempty"`
 	// The maximum tilt value.
 	// +optional
 	TiltMax *int `json:"tiltMax,omitempty"`
@@ -1407,16 +1451,21 @@ type CoverConfig struct {
 	// Default: false
 	// +optional
 	TiltOptimistic *bool `json:"tiltOptimistic,omitempty"`
-	// Home Assistant's "tilt_status_template" option.
+	// Over MQTT, Entity reports it as the "tilt_start_angle" attribute.
+	// +optional
+	TiltStartAngle *int `json:"tiltStartAngle,omitempty"`
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// tilt_status_topic when reading state.
 	// +optional
 	TiltStatusTemplate *string `json:"tiltStatusTemplate,omitempty"`
-	// Home Assistant's "tilt_status_topic" option.
+	// Over MQTT, Entity reads the "current_tilt_position" attribute from it.
 	// +optional
 	TiltStatusTopic *string `json:"tiltStatusTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -1445,6 +1494,9 @@ func (c *CoverConfig) ToMQTT() map[string]any {
 	}
 	if c.AvailabilityTopic != nil {
 		out["availability_topic"] = *c.AvailabilityTopic
+	}
+	if len(c.ClosedTiltPositions) > 0 {
+		out["closed_tilt_positions"] = c.ClosedTiltPositions
 	}
 	if c.CommandTopic != nil {
 		out["command_topic"] = *c.CommandTopic
@@ -1481,6 +1533,9 @@ func (c *CoverConfig) ToMQTT() map[string]any {
 	}
 	if c.Name != nil {
 		out["name"] = *c.Name
+	}
+	if c.OpenTiltPosition != nil {
+		out["open_tilt_position"] = *c.OpenTiltPosition
 	}
 	if c.Optimistic != nil {
 		out["optimistic"] = *c.Optimistic
@@ -1554,6 +1609,9 @@ func (c *CoverConfig) ToMQTT() map[string]any {
 	if c.TiltCommandTopic != nil {
 		out["tilt_command_topic"] = *c.TiltCommandTopic
 	}
+	if c.TiltEndAngle != nil {
+		out["tilt_end_angle"] = *c.TiltEndAngle
+	}
 	if c.TiltMax != nil {
 		out["tilt_max"] = *c.TiltMax
 	}
@@ -1565,6 +1623,9 @@ func (c *CoverConfig) ToMQTT() map[string]any {
 	}
 	if c.TiltOptimistic != nil {
 		out["tilt_optimistic"] = *c.TiltOptimistic
+	}
+	if c.TiltStartAngle != nil {
+		out["tilt_start_angle"] = *c.TiltStartAngle
 	}
 	if c.TiltStatusTemplate != nil {
 		out["tilt_status_template"] = *c.TiltStatusTemplate
@@ -1598,10 +1659,11 @@ type DateConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.SetValue publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -1616,7 +1678,7 @@ type DateConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -1628,7 +1690,8 @@ type DateConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -1650,13 +1713,14 @@ type DateConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -1766,10 +1830,11 @@ type DatetimeConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.SetValue publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -1784,7 +1849,7 @@ type DatetimeConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -1796,7 +1861,8 @@ type DatetimeConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -1818,7 +1884,7 @@ type DatetimeConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "timezone" option.
@@ -1827,7 +1893,8 @@ type DatetimeConfig struct {
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -1952,7 +2019,7 @@ type DeviceTrackerConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -1964,7 +2031,8 @@ type DeviceTrackerConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -1992,13 +2060,14 @@ type DeviceTrackerConfig struct {
 	// Allowed: "gps", "router", "bluetooth", "bluetooth_le".
 	// +optional
 	SourceType *string `json:"sourceType,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -2190,10 +2259,10 @@ type EventConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
-	// Home Assistant's "event_types" option.
+	// Over MQTT, Entity reports it as the "event_types" attribute.
 	// +optional
 	EventTypes []string `json:"eventTypes,omitempty"`
 	// Home Assistant's "group" option.
@@ -2205,7 +2274,8 @@ type EventConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -2221,13 +2291,14 @@ type EventConfig struct {
 	// Default: 0
 	// +optional
 	Qos *int `json:"qos,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -2331,25 +2402,28 @@ type FanConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.TurnOff publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
 	// +optional
 	DefaultEntityId *string `json:"defaultEntityId,omitempty"`
-	// Home Assistant's "direction_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to direction_command_topic.
 	// +optional
 	DirectionCommandTemplate *string `json:"directionCommandTemplate,omitempty"`
-	// Home Assistant's "direction_command_topic" option.
+	// Entity.SetDirection publishes to it.
 	// +optional
 	DirectionCommandTopic *string `json:"directionCommandTopic,omitempty"`
-	// Home Assistant's "direction_state_topic" option.
+	// Over MQTT, Entity reads the "direction" attribute from it.
 	// +optional
 	DirectionStateTopic *string `json:"directionStateTopic,omitempty"`
-	// Home Assistant's "direction_value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// direction_state_topic when reading state.
 	// +optional
 	DirectionValueTemplate *string `json:"directionValueTemplate,omitempty"`
 	// Default: true
@@ -2361,7 +2435,7 @@ type FanConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -2373,7 +2447,8 @@ type FanConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -2385,13 +2460,15 @@ type FanConfig struct {
 	// Home Assistant's "oscillation_command_template" option.
 	// +optional
 	OscillationCommandTemplate *string `json:"oscillationCommandTemplate,omitempty"`
-	// Home Assistant's "oscillation_command_topic" option.
+	// The library does not use it: a boolean over payloads the config chooses,
+	// which no setter can pick between.
 	// +optional
 	OscillationCommandTopic *string `json:"oscillationCommandTopic,omitempty"`
-	// Home Assistant's "oscillation_state_topic" option.
+	// Over MQTT, Entity watches it but does not decode its payload.
 	// +optional
 	OscillationStateTopic *string `json:"oscillationStateTopic,omitempty"`
-	// Home Assistant's "oscillation_value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// oscillation_state_topic when reading state.
 	// +optional
 	OscillationValueTemplate *string `json:"oscillationValueTemplate,omitempty"`
 	// The payload that indicates the device is available (defaults to 'online').
@@ -2421,31 +2498,35 @@ type FanConfig struct {
 	// unknown when received at the preset mode state topic.
 	// +optional
 	PayloadResetPresetMode *string `json:"payloadResetPresetMode,omitempty"`
-	// Home Assistant's "percentage_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to percentage_command_topic.
 	// +optional
 	PercentageCommandTemplate *string `json:"percentageCommandTemplate,omitempty"`
-	// Home Assistant's "percentage_command_topic" option.
+	// Entity.SetPercentage publishes to it.
 	// +optional
 	PercentageCommandTopic *string `json:"percentageCommandTopic,omitempty"`
-	// Home Assistant's "percentage_state_topic" option.
+	// Over MQTT, Entity reads the "percentage" attribute from it.
 	// +optional
 	PercentageStateTopic *string `json:"percentageStateTopic,omitempty"`
-	// Home Assistant's "percentage_value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// percentage_state_topic when reading state.
 	// +optional
 	PercentageValueTemplate *string `json:"percentageValueTemplate,omitempty"`
-	// Home Assistant's "preset_mode_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to preset_mode_command_topic.
 	// +optional
 	PresetModeCommandTemplate *string `json:"presetModeCommandTemplate,omitempty"`
-	// Home Assistant's "preset_mode_command_topic" option.
+	// Entity.SetPresetMode publishes to it.
 	// +optional
 	PresetModeCommandTopic *string `json:"presetModeCommandTopic,omitempty"`
-	// Home Assistant's "preset_mode_state_topic" option.
+	// Over MQTT, Entity reads the "preset_mode" attribute from it.
 	// +optional
 	PresetModeStateTopic *string `json:"presetModeStateTopic,omitempty"`
-	// Home Assistant's "preset_mode_value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// preset_mode_state_topic when reading state.
 	// +optional
 	PresetModeValueTemplate *string `json:"presetModeValueTemplate,omitempty"`
-	// Home Assistant's "preset_modes" option.
+	// Over MQTT, Entity reports it as the "preset_modes" attribute.
 	// +optional
 	PresetModes []string `json:"presetModes,omitempty"`
 	// Default: 0
@@ -2461,10 +2542,11 @@ type FanConfig struct {
 	// - 1 represents 0 %).
 	// +optional
 	SpeedRangeMin *int `json:"speedRangeMin,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
-	// Home Assistant's "state_value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	StateValueTemplate *string `json:"stateValueTemplate,omitempty"`
 	// Home Assistant's "unique_id" option.
@@ -2640,10 +2722,11 @@ func (c *FanConfig) ToMQTT() map[string]any {
 
 // HumidifierConfig is the Home Assistant MQTT configuration of a humidifier entity.
 type HumidifierConfig struct {
-	// Home Assistant's "action_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// action_topic when reading state.
 	// +optional
 	ActionTemplate *string `json:"actionTemplate,omitempty"`
-	// Home Assistant's "action_topic" option.
+	// Over MQTT, Entity reads the "action" attribute from it.
 	// +optional
 	ActionTopic *string `json:"actionTopic,omitempty"`
 	// Home Assistant's "availability" option.
@@ -2658,16 +2741,18 @@ type HumidifierConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.TurnOff publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
-	// Home Assistant's "current_humidity_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// current_humidity_topic when reading state.
 	// +optional
 	CurrentHumidityTemplate *string `json:"currentHumidityTemplate,omitempty"`
-	// Home Assistant's "current_humidity_topic" option.
+	// Over MQTT, Entity reads the "current_humidity" attribute from it.
 	// +optional
 	CurrentHumidityTopic *string `json:"currentHumidityTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -2685,7 +2770,7 @@ type HumidifierConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -2697,7 +2782,8 @@ type HumidifierConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// The maximum target humidity that can be set.
@@ -2706,19 +2792,21 @@ type HumidifierConfig struct {
 	// The minimum target humidity that can be set.
 	// +optional
 	MinHumidity *float64 `json:"minHumidity,omitempty"`
-	// Home Assistant's "mode_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to mode_command_topic.
 	// +optional
 	ModeCommandTemplate *string `json:"modeCommandTemplate,omitempty"`
-	// Home Assistant's "mode_command_topic" option.
+	// Entity.SetMode publishes to it.
 	// +optional
 	ModeCommandTopic *string `json:"modeCommandTopic,omitempty"`
-	// Home Assistant's "mode_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// mode_state_topic when reading state.
 	// +optional
 	ModeStateTemplate *string `json:"modeStateTemplate,omitempty"`
-	// Home Assistant's "mode_state_topic" option.
+	// Over MQTT, Entity reads the "mode" attribute from it.
 	// +optional
 	ModeStateTopic *string `json:"modeStateTopic,omitempty"`
-	// Home Assistant's "modes" option.
+	// Over MQTT, Entity reports it as the "available_modes" attribute.
 	// +optional
 	Modes []string `json:"modes,omitempty"`
 	// Home Assistant's "name" option.
@@ -2752,22 +2840,25 @@ type HumidifierConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
-	// Home Assistant's "state_value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	StateValueTemplate *string `json:"stateValueTemplate,omitempty"`
-	// Home Assistant's "target_humidity_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to target_humidity_command_topic.
 	// +optional
 	TargetHumidityCommandTemplate *string `json:"targetHumidityCommandTemplate,omitempty"`
-	// Home Assistant's "target_humidity_command_topic" option.
+	// Entity.SetHumidity publishes to it.
 	// +optional
 	TargetHumidityCommandTopic *string `json:"targetHumidityCommandTopic,omitempty"`
-	// Home Assistant's "target_humidity_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// target_humidity_state_topic when reading state.
 	// +optional
 	TargetHumidityStateTemplate *string `json:"targetHumidityStateTemplate,omitempty"`
-	// Home Assistant's "target_humidity_state_topic" option.
+	// Over MQTT, Entity reads the "humidity" attribute from it.
 	// +optional
 	TargetHumidityStateTopic *string `json:"targetHumidityStateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
@@ -2955,7 +3046,7 @@ type ImageConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -2967,13 +3058,15 @@ type ImageConfig struct {
 	// Select the encoding of the received image data.
 	// +optional
 	ImageEncoding *string `json:"imageEncoding,omitempty"`
-	// Home Assistant's "image_topic" option.
+	// The library does not use it: carries image bytes or their URL, which have
+	// no state representation.
 	// +optional
 	ImageTopic *string `json:"imageTopic,omitempty"`
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -2995,7 +3088,7 @@ type ImageConfig struct {
 	// Home Assistant's "url_template" option.
 	// +optional
 	UrlTemplate *string `json:"urlTemplate,omitempty"`
-	// Home Assistant's "url_topic" option.
+	// NewDevice defaults it to <base>/url unless image_topic is set.
 	// +optional
 	UrlTopic *string `json:"urlTopic,omitempty"`
 	// Default: true
@@ -3120,7 +3213,7 @@ type InfraredConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -3132,7 +3225,8 @@ type InfraredConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -3258,10 +3352,11 @@ func (c *InfraredConfig) ToMQTT() map[string]any {
 
 // LawnMowerConfig is the Home Assistant MQTT configuration of a lawn_mower entity.
 type LawnMowerConfig struct {
-	// Home Assistant's "activity_state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	ActivityStateTopic *string `json:"activityStateTopic,omitempty"`
-	// Home Assistant's "activity_value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// activity_state_topic when reading state.
 	// +optional
 	ActivityValueTemplate *string `json:"activityValueTemplate,omitempty"`
 	// Home Assistant's "availability" option.
@@ -3279,10 +3374,11 @@ type LawnMowerConfig struct {
 	// Home Assistant's "default_entity_id" option.
 	// +optional
 	DefaultEntityId *string `json:"defaultEntityId,omitempty"`
-	// Home Assistant's "dock_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to dock_command_topic.
 	// +optional
 	DockCommandTemplate *string `json:"dockCommandTemplate,omitempty"`
-	// Home Assistant's "dock_command_topic" option.
+	// Entity.Dock publishes to it.
 	// +optional
 	DockCommandTopic *string `json:"dockCommandTopic,omitempty"`
 	// Default: true
@@ -3294,7 +3390,7 @@ type LawnMowerConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -3306,7 +3402,8 @@ type LawnMowerConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -3315,10 +3412,11 @@ type LawnMowerConfig struct {
 	// Default: false
 	// +optional
 	Optimistic *bool `json:"optimistic,omitempty"`
-	// Home Assistant's "pause_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to pause_command_topic.
 	// +optional
 	PauseCommandTemplate *string `json:"pauseCommandTemplate,omitempty"`
-	// Home Assistant's "pause_command_topic" option.
+	// Entity.Pause publishes to it.
 	// +optional
 	PauseCommandTopic *string `json:"pauseCommandTopic,omitempty"`
 	// The payload that indicates the device is available (defaults to 'online').
@@ -3334,16 +3432,18 @@ type LawnMowerConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "start_mowing_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to start_mowing_command_topic.
 	// +optional
 	StartMowingCommandTemplate *string `json:"startMowingCommandTemplate,omitempty"`
-	// Home Assistant's "start_mowing_command_topic" option.
+	// Entity.StartMowing publishes to it.
 	// +optional
 	StartMowingCommandTopic *string `json:"startMowingCommandTopic,omitempty"`
-	// Home Assistant's "stop_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to stop_command_topic.
 	// +optional
 	StopCommandTemplate *string `json:"stopCommandTemplate,omitempty"`
-	// Home Assistant's "stop_command_topic" option.
+	// Entity.Stop publishes to it.
 	// +optional
 	StopCommandTopic *string `json:"stopCommandTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
@@ -3530,7 +3630,7 @@ type LightConfig struct {
 	// Only in the template variant.
 	// +optional
 	CommandOnTemplate *string `json:"commandOnTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.TurnOff publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -3566,7 +3666,7 @@ type LightConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Enable the flash feature for this light.
@@ -3602,7 +3702,8 @@ type LightConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// The maximum color temperature in Kelvin.
@@ -3690,7 +3791,7 @@ type LightConfig struct {
 	// Only in the template variant.
 	// +optional
 	StateTemplate *string `json:"stateTemplate,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Only in the basic variant.
@@ -4016,13 +4117,14 @@ type LockConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "code_format" option.
+	// Over MQTT, Entity reports it as the "code_format" attribute.
 	// +optional
 	CodeFormat *string `json:"codeFormat,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.Lock publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -4037,7 +4139,7 @@ type LockConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -4049,7 +4151,8 @@ type LockConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -4068,7 +4171,7 @@ type LockConfig struct {
 	// 'offline').
 	// +optional
 	PayloadNotAvailable *string `json:"payloadNotAvailable,omitempty"`
-	// Home Assistant's "payload_open" option.
+	// Entity.Open publishes it.
 	// +optional
 	PayloadOpen *string `json:"payloadOpen,omitempty"`
 	// Default: "None"
@@ -4102,7 +4205,7 @@ type LockConfig struct {
 	// state.
 	// +optional
 	StateOpening *string `json:"stateOpening,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// The payload received at the state topic that represents the "unlocked"
@@ -4116,7 +4219,8 @@ type LockConfig struct {
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -4265,7 +4369,7 @@ type NotifyConfig struct {
 	// Home Assistant's "command_template" option.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// NewDevice defaults it to <base>/set.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -4280,7 +4384,7 @@ type NotifyConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -4292,7 +4396,8 @@ type NotifyConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -4412,10 +4517,11 @@ type NumberConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.SetValue publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -4435,7 +4541,7 @@ type NumberConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -4447,13 +4553,14 @@ type NumberConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
-	// Default: 100.0
+	// Over MQTT, Entity reports it as the "max" attribute.
 	// +optional
 	Max *float64 `json:"max,omitempty"`
-	// Default: 0.0
+	// Over MQTT, Entity reports it as the "min" attribute.
 	// +optional
 	Min *float64 `json:"min,omitempty"`
 	// Allowed: "auto", "box", "slider".
@@ -4481,10 +4588,11 @@ type NumberConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
-	// Step value. Smallest value 0.001. Default: 1.0
+	// Step value. Smallest value 0.001. Over MQTT, Entity reports it as the
+	// "step" attribute. Default: 1.0
 	// +optional
 	Step *float64 `json:"step,omitempty"`
 	// Home Assistant's "unique_id" option.
@@ -4493,7 +4601,8 @@ type NumberConfig struct {
 	// Defines the unit of measurement, if any.
 	// +optional
 	UnitOfMeasurement *string `json:"unitOfMeasurement,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -4624,7 +4733,7 @@ type SceneConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.TurnOn publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -4639,7 +4748,7 @@ type SceneConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -4651,7 +4760,8 @@ type SceneConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -4774,10 +4884,11 @@ type SelectConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.SetOption publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -4792,7 +4903,7 @@ type SelectConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -4804,7 +4915,8 @@ type SelectConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -4813,7 +4925,7 @@ type SelectConfig struct {
 	// Default: false
 	// +optional
 	Optimistic *bool `json:"optimistic,omitempty"`
-	// Home Assistant's "options" option.
+	// Over MQTT, Entity reports it as the "options" attribute.
 	// +optional
 	Options []string `json:"options,omitempty"`
 	// The payload that indicates the device is available (defaults to 'online').
@@ -4829,13 +4941,14 @@ type SelectConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -4965,7 +5078,7 @@ type SensorConfig struct {
 	// Home Assistant's "entity_category" option.
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "expire_after" option.
@@ -4983,7 +5096,8 @@ type SensorConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "last_reset_value_template" option.
@@ -4992,7 +5106,7 @@ type SensorConfig struct {
 	// Home Assistant's "name" option.
 	// +optional
 	Name *string `json:"name,omitempty"`
-	// Home Assistant's "options" option.
+	// Over MQTT, Entity reports it as the "options" attribute.
 	// +optional
 	Options []string `json:"options,omitempty"`
 	// The payload that indicates the device is available (defaults to 'online').
@@ -5008,7 +5122,7 @@ type SensorConfig struct {
 	// Allowed: "measurement", "measurement_angle", "total", "total_increasing".
 	// +optional
 	StateClass *string `json:"stateClass,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "suggested_display_precision" option.
@@ -5020,7 +5134,8 @@ type SensorConfig struct {
 	// Defines the unit of measurement, if any.
 	// +optional
 	UnitOfMeasurement *string `json:"unitOfMeasurement,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -5148,10 +5263,11 @@ type SirenConfig struct {
 	// Home Assistant's "command_off_template" option.
 	// +optional
 	CommandOffTemplate *string `json:"commandOffTemplate,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.TurnOff publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -5166,7 +5282,7 @@ type SirenConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -5178,7 +5294,8 @@ type SirenConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -5212,10 +5329,11 @@ type SirenConfig struct {
 	// The incoming payload that represents the "on" state.
 	// +optional
 	StateOn *string `json:"stateOn,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
-	// Home Assistant's "state_value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	StateValueTemplate *string `json:"stateValueTemplate,omitempty"`
 	// Default: true
@@ -5358,10 +5476,11 @@ type SwitchConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.TurnOff publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -5379,7 +5498,7 @@ type SwitchConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -5391,7 +5510,8 @@ type SwitchConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -5425,13 +5545,14 @@ type SwitchConfig struct {
 	// The incoming payload that represents the "on" state.
 	// +optional
 	StateOn *string `json:"stateOn,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -5599,10 +5720,11 @@ type TextConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.SetValue publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -5617,7 +5739,7 @@ type TextConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -5629,13 +5751,14 @@ type TextConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
-	// Default: 255
+	// Over MQTT, Entity reports it as the "max" attribute.
 	// +optional
 	Max *int `json:"max,omitempty"`
-	// Default: 0
+	// Over MQTT, Entity reports it as the "min" attribute.
 	// +optional
 	Min *int `json:"min,omitempty"`
 	// Allowed: "text", "password".
@@ -5663,13 +5786,14 @@ type TextConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -5791,10 +5915,11 @@ type TimeConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.SetValue publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -5809,7 +5934,7 @@ type TimeConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -5821,7 +5946,8 @@ type TimeConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -5843,13 +5969,14 @@ type TimeConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -5959,16 +6086,17 @@ type UpdateConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.Install publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
 	// +optional
 	DefaultEntityId *string `json:"defaultEntityId,omitempty"`
-	// Allowed: "firmware".
+	// Allowed: "firmware". Over MQTT, Entity reports it as the "device_class"
+	// attribute.
 	// +optional
 	DeviceClass *string `json:"deviceClass,omitempty"`
-	// Default: 0
+	// Over MQTT, Entity reports it as the "display_precision" attribute.
 	// +optional
 	DisplayPrecision *int `json:"displayPrecision,omitempty"`
 	// Default: true
@@ -5980,7 +6108,7 @@ type UpdateConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -5992,13 +6120,15 @@ type UpdateConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "latest_version_template" option.
 	// +optional
 	LatestVersionTemplate *string `json:"latestVersionTemplate,omitempty"`
-	// Home Assistant's "latest_version_topic" option.
+	// The library does not use it: the latest version is reported in the state
+	// document.
 	// +optional
 	LatestVersionTopic *string `json:"latestVersionTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -6007,7 +6137,7 @@ type UpdateConfig struct {
 	// The payload that indicates the device is available (defaults to 'online').
 	// +optional
 	PayloadAvailable *string `json:"payloadAvailable,omitempty"`
-	// Home Assistant's "payload_install" option.
+	// Entity.Install publishes it.
 	// +optional
 	PayloadInstall *string `json:"payloadInstall,omitempty"`
 	// The payload that indicates the device is not available (defaults to
@@ -6017,25 +6147,26 @@ type UpdateConfig struct {
 	// Default: 0
 	// +optional
 	Qos *int `json:"qos,omitempty"`
-	// Home Assistant's "release_summary" option.
+	// Over MQTT, Entity reports it as the "release_summary" attribute.
 	// +optional
 	ReleaseSummary *string `json:"releaseSummary,omitempty"`
-	// Home Assistant's "release_url" option.
+	// Over MQTT, Entity reports it as the "release_url" attribute.
 	// +optional
 	ReleaseUrl *string `json:"releaseUrl,omitempty"`
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
-	// Home Assistant's "title" option.
+	// Over MQTT, Entity reports it as the "title" attribute.
 	// +optional
 	Title *string `json:"title,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -6166,10 +6297,10 @@ type VacuumConfig struct {
 	// Home Assistant's "clean_segments_command_template" option.
 	// +optional
 	CleanSegmentsCommandTemplate *string `json:"cleanSegmentsCommandTemplate,omitempty"`
-	// Home Assistant's "clean_segments_command_topic" option.
+	// The library does not use it: not offered yet.
 	// +optional
 	CleanSegmentsCommandTopic *string `json:"cleanSegmentsCommandTopic,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.CleanSpot publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -6184,10 +6315,10 @@ type VacuumConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
-	// Home Assistant's "fan_speed_list" option.
+	// Over MQTT, Entity reports it as the "fan_speed_list" attribute.
 	// +optional
 	FanSpeedList []string `json:"fanSpeedList,omitempty"`
 	// Home Assistant's "group" option.
@@ -6199,7 +6330,8 @@ type VacuumConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -6208,26 +6340,26 @@ type VacuumConfig struct {
 	// The payload that indicates the device is available (defaults to 'online').
 	// +optional
 	PayloadAvailable *string `json:"payloadAvailable,omitempty"`
-	// Default: "clean_spot"
+	// Entity.CleanSpot publishes it.
 	// +optional
 	PayloadCleanSpot *string `json:"payloadCleanSpot,omitempty"`
-	// Default: "locate"
+	// Entity.Locate publishes it.
 	// +optional
 	PayloadLocate *string `json:"payloadLocate,omitempty"`
 	// The payload that indicates the device is not available (defaults to
 	// 'offline').
 	// +optional
 	PayloadNotAvailable *string `json:"payloadNotAvailable,omitempty"`
-	// Default: "pause"
+	// Entity.Pause publishes it.
 	// +optional
 	PayloadPause *string `json:"payloadPause,omitempty"`
-	// Default: "return_to_base"
+	// Entity.ReturnToBase publishes it.
 	// +optional
 	PayloadReturnToBase *string `json:"payloadReturnToBase,omitempty"`
-	// Default: "start"
+	// Entity.Start publishes it.
 	// +optional
 	PayloadStart *string `json:"payloadStart,omitempty"`
-	// Default: "stop"
+	// Entity.Stop publishes it.
 	// +optional
 	PayloadStop *string `json:"payloadStop,omitempty"`
 	// Default: 0
@@ -6236,13 +6368,14 @@ type VacuumConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "send_command_topic" option.
+	// The library does not use it: not offered yet.
 	// +optional
 	SendCommandTopic *string `json:"sendCommandTopic,omitempty"`
-	// Home Assistant's "set_fan_speed_topic" option.
+	// Entity.SetFanSpeed publishes to it.
 	// +optional
 	SetFanSpeedTopic *string `json:"setFanSpeedTopic,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// The library does not use it: carries a JSON document, which is not decoded
+	// yet.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// The features that the entity supports.
@@ -6385,10 +6518,11 @@ type ValveConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to command_topic.
 	// +optional
 	CommandTemplate *string `json:"commandTemplate,omitempty"`
-	// Home Assistant's "command_topic" option.
+	// Entity.SetPosition publishes to it.
 	// +optional
 	CommandTopic *string `json:"commandTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -6406,7 +6540,7 @@ type ValveConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -6418,7 +6552,8 @@ type ValveConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// Home Assistant's "name" option.
@@ -6437,10 +6572,10 @@ type ValveConfig struct {
 	// 'offline').
 	// +optional
 	PayloadNotAvailable *string `json:"payloadNotAvailable,omitempty"`
-	// Home Assistant's "payload_open" option.
+	// Entity.OpenValve publishes it.
 	// +optional
 	PayloadOpen *string `json:"payloadOpen,omitempty"`
-	// Home Assistant's "payload_stop" option.
+	// Entity.StopValve publishes it.
 	// +optional
 	PayloadStop *string `json:"payloadStop,omitempty"`
 	// Default: 0
@@ -6474,13 +6609,14 @@ type ValveConfig struct {
 	// state.
 	// +optional
 	StateOpening *string `json:"stateOpening,omitempty"`
-	// Home Assistant's "state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	StateTopic *string `json:"stateTopic,omitempty"`
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// state_topic when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
@@ -6623,10 +6759,11 @@ type WaterHeaterConfig struct {
 	// Topic to receive the availability payload on.
 	// +optional
 	AvailabilityTopic *string `json:"availabilityTopic,omitempty"`
-	// Home Assistant's "current_temperature_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// current_temperature_topic when reading state.
 	// +optional
 	CurrentTemperatureTemplate *string `json:"currentTemperatureTemplate,omitempty"`
-	// Home Assistant's "current_temperature_topic" option.
+	// Over MQTT, Entity reads the "current_temperature" attribute from it.
 	// +optional
 	CurrentTemperatureTopic *string `json:"currentTemperatureTopic,omitempty"`
 	// Home Assistant's "default_entity_id" option.
@@ -6641,7 +6778,7 @@ type WaterHeaterConfig struct {
 	// Allowed: "config", "diagnostic".
 	// +optional
 	EntityCategory *string `json:"entityCategory,omitempty"`
-	// An URL to a picture to be assigned.
+	// A URL to a picture to be assigned.
 	// +optional
 	EntityPicture *string `json:"entityPicture,omitempty"`
 	// Home Assistant's "group" option.
@@ -6656,7 +6793,8 @@ type WaterHeaterConfig struct {
 	// Home Assistant's "json_attributes_template" option.
 	// +optional
 	JsonAttributesTemplate *string `json:"jsonAttributesTemplate,omitempty"`
-	// Home Assistant's "json_attributes_topic" option.
+	// The library does not use it: extra attributes in a JSON document, which is
+	// not offered yet.
 	// +optional
 	JsonAttributesTopic *string `json:"jsonAttributesTopic,omitempty"`
 	// The maximum target temperature that can be set.
@@ -6665,20 +6803,21 @@ type WaterHeaterConfig struct {
 	// The minimum target temperature that can be set.
 	// +optional
 	MinTemp *float64 `json:"minTemp,omitempty"`
-	// Home Assistant's "mode_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to mode_command_topic.
 	// +optional
 	ModeCommandTemplate *string `json:"modeCommandTemplate,omitempty"`
-	// Home Assistant's "mode_command_topic" option.
+	// Entity.SetOperationMode publishes to it.
 	// +optional
 	ModeCommandTopic *string `json:"modeCommandTopic,omitempty"`
-	// Home Assistant's "mode_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// mode_state_topic when reading state.
 	// +optional
 	ModeStateTemplate *string `json:"modeStateTemplate,omitempty"`
-	// Home Assistant's "mode_state_topic" option.
+	// Over MQTT, Entity reads the entity state from it.
 	// +optional
 	ModeStateTopic *string `json:"modeStateTopic,omitempty"`
-	// Default: [ "eco", "electric", "gas", "heat_pump", "high_demand",
-	// "performance", "off" ]
+	// Over MQTT, Entity reports it as the "operation_list" attribute.
 	// +optional
 	Modes []string `json:"modes,omitempty"`
 	// Home Assistant's "name" option.
@@ -6700,10 +6839,11 @@ type WaterHeaterConfig struct {
 	// The payload that represents the "on" state.
 	// +optional
 	PayloadOn *string `json:"payloadOn,omitempty"`
-	// Home Assistant's "power_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to power_command_topic.
 	// +optional
 	PowerCommandTemplate *string `json:"powerCommandTemplate,omitempty"`
-	// Home Assistant's "power_command_topic" option.
+	// Entity.TurnOff publishes to it.
 	// +optional
 	PowerCommandTopic *string `json:"powerCommandTopic,omitempty"`
 	// The precision in degrees the thermostat is working at.
@@ -6715,16 +6855,18 @@ type WaterHeaterConfig struct {
 	// Default: false
 	// +optional
 	Retain *bool `json:"retain,omitempty"`
-	// Home Assistant's "temperature_command_template" option.
+	// Only Home Assistant renders templates: with it set, Entity refuses to
+	// publish to temperature_command_topic.
 	// +optional
 	TemperatureCommandTemplate *string `json:"temperatureCommandTemplate,omitempty"`
-	// Home Assistant's "temperature_command_topic" option.
+	// Entity.SetTemperature publishes to it.
 	// +optional
 	TemperatureCommandTopic *string `json:"temperatureCommandTopic,omitempty"`
-	// Home Assistant's "temperature_state_template" option.
+	// Only Home Assistant renders templates: with it set, Entity skips
+	// temperature_state_topic when reading state.
 	// +optional
 	TemperatureStateTemplate *string `json:"temperatureStateTemplate,omitempty"`
-	// Home Assistant's "temperature_state_topic" option.
+	// Over MQTT, Entity reads the "temperature" attribute from it.
 	// +optional
 	TemperatureStateTopic *string `json:"temperatureStateTopic,omitempty"`
 	// This determines the native unit of measurement the MQTT device works with.
@@ -6733,7 +6875,8 @@ type WaterHeaterConfig struct {
 	// Home Assistant's "unique_id" option.
 	// +optional
 	UniqueId *string `json:"uniqueId,omitempty"`
-	// Home Assistant's "value_template" option.
+	// It applies to every state topic without a template of its own; Entity
+	// skips those topics when reading state.
 	// +optional
 	ValueTemplate *string `json:"valueTemplate,omitempty"`
 	// Default: true
