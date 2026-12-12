@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
 	"sort"
 	"strings"
@@ -256,8 +257,15 @@ func (w *TargetWatches) forward(ctx context.Context, gvk schema.GroupVersionKind
 		}
 	}
 	return toolscache.ResourceEventHandlerFuncs{
-		AddFunc:    send,
-		UpdateFunc: func(_, obj any) { send(obj) },
+		AddFunc: send,
+		// A change of labels can take an object out of a binding's selection, and the binding must
+		// hear of it to retract the device, so the old object is forwarded as well.
+		UpdateFunc: func(old, obj any) {
+			if labelsChanged(old, obj) {
+				send(old)
+			}
+			send(obj)
+		},
 		DeleteFunc: send,
 	}
 }
@@ -330,4 +338,11 @@ func (w *TargetWatches) running() []watchScope {
 	}
 	sort.Slice(scopes, func(i, j int) bool { return scopes[i].String() < scopes[j].String() })
 	return scopes
+}
+
+// labelsChanged reports whether an update changed the labels of an informer object.
+func labelsChanged(old, updated any) bool {
+	before, ok1 := old.(*unstructured.Unstructured)
+	after, ok2 := updated.(*unstructured.Unstructured)
+	return ok1 && ok2 && !maps.Equal(before.GetLabels(), after.GetLabels())
 }

@@ -59,9 +59,9 @@ sees (the value only, or the target object too) before building: they are v1 API
 A change to any target reconciles every binding of its kind, and each reconcile lists all of a
 binding's targets and republishes every device, config included. On a home lab that is nothing; a
 cluster with hundreds of Deployments republishes hundreds of retained configs whenever one pod
-becomes ready. Enqueue only the bindings whose selector matches the changed object (old or new
-labels), publish only the object that changed, and skip a config whose rendered payload is
-unchanged. Each reconcile also checks every entity's path against the published schema, and each
+becomes ready. A target event now enqueues only the bindings whose label selector matches the object (the old
+labels too, so a binding hears of an object leaving it). Still to do: publish only the object that changed, and skip a
+config whose rendered payload is unchanged, which needs `Resync` to force a republish first. Each reconcile also checks every entity's path against the published schema, and each
 check lists `/openapi/v3` once to see whether the kind's document hash moved: check a binding's
 paths only when its generation changes or the hash does, and list once per reconcile rather than
 once per entity. Measure first: count publishes and API requests per target event in the envtest

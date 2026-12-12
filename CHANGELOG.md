@@ -9,6 +9,7 @@ beta: until 1.0 a change that cannot be additive is listed under "Changed"
 
 ### Changed
 
+- **A change to a target wakes only the bindings that select it.** Any change to a Deployment, say, reconciled every binding of that kind in its namespace, and each listed its targets and published every device again. A binding is now reconciled only when its label selector matches the object, whatever the object's labels were before the change. A binding with a selector that does not parse is still reconciled, so its status says so.
 - **A binding that turns invalid stops taking commands.** One edited into `InvalidPath`,
   `InvalidEntities`, `InvalidSelector` or any other not-ready configuration state (a kind that does not
   exist, a Secret target, no access) kept publishing its devices, which stays, and also kept writing
