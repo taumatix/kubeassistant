@@ -47,6 +47,8 @@ type Route struct {
 	Control   binding.Control
 	// Binding is the binding that published the control, for events.
 	Binding client.Object
+	// Command is the topic the route serves. The router fills it in when it looks the route up.
+	Command hadevice.Command
 }
 
 // CommandRouter writes commands from Home Assistant into target objects.
@@ -66,6 +68,10 @@ type CommandRouter struct {
 	// command time rather than when the route is set, so a CRD changed since
 	// the binding's last reconcile is honoured.
 	Schemas FieldTypes
+
+	// statusLocks holds one mutex per binding, so two commands for one binding do not each read the
+	// list, add themselves, and write over each other.
+	statusLocks sync.Map
 
 	mu        sync.RWMutex
 	routes    map[hadevice.Command]Route
@@ -171,23 +177,24 @@ func (r *CommandRouter) Handle(ctx context.Context, topic, payload string) {
 		logger.V(1).Info("dropping a command for no known control")
 		return
 	}
+	route.Command = command
 
 	current := &unstructured.Unstructured{}
 	current.SetGroupVersionKind(route.Target)
 	key := client.ObjectKey{Namespace: route.Namespace, Name: route.Name}
 	if err := r.Client.Get(ctx, key, current); err != nil {
-		r.event(route, ReasonCommandFailed, "reading %s %s: %v", route.Target.Kind, key, err)
+		r.reject(ctx, route, payload, ReasonCommandFailed, "reading %s %s: %v", route.Target.Kind, key, err)
 		return
 	}
 
 	declared, err := r.declaredType(ctx, route)
 	var missing *fieldschema.NotInSchemaError
 	if errors.As(err, &missing) {
-		r.event(route, ReasonCommandRefused, "refused %q for %s %s: %v", payload, route.Target.Kind, key, err)
+		r.reject(ctx, route, payload, ReasonCommandRefused, "refused %q for %s %s: %v", payload, route.Target.Kind, key, err)
 		return
 	}
 	if err != nil {
-		r.event(route, ReasonCommandFailed, "reading the schema of %s: %v", route.Target.Kind, err)
+		r.reject(ctx, route, payload, ReasonCommandFailed, "reading the schema of %s: %v", route.Target.Kind, err)
 		return
 	}
 
@@ -195,7 +202,7 @@ func (r *CommandRouter) Handle(ctx context.Context, topic, payload string) {
 	field := binding.Field{Declared: declared, Current: value, Present: present}
 	converted, err := binding.ConvertCommand(payload, field, route.Control.Platform, route.Control.Payloads)
 	if err != nil {
-		r.event(route, ReasonCommandRefused, "refused %q for %s of %s %s: %v",
+		r.reject(ctx, route, payload, ReasonCommandRefused, "refused %q for %s of %s %s: %v",
 			payload, route.Control.Path, route.Target.Kind, key, err)
 		return
 	}
@@ -205,17 +212,24 @@ func (r *CommandRouter) Handle(ctx context.Context, topic, payload string) {
 	// would, and leaves the other fields home-assistant set alone.
 	body, err := json.Marshal(route.Control.Path.MergePatch(converted))
 	if err != nil {
-		r.event(route, ReasonCommandFailed, "encoding %s: %v", route.Control.Path, err)
+		r.reject(ctx, route, payload, ReasonCommandFailed, "encoding %s: %v", route.Control.Path, err)
 		return
 	}
 	if err := r.Client.Patch(ctx, current, client.RawPatch(types.MergePatchType, body),
 		client.FieldOwner(ManagerHomeAssistant)); err != nil {
-		r.event(route, ReasonCommandFailed, "writing %s of %s %s: %v",
+		r.reject(ctx, route, payload, ReasonCommandFailed, "writing %s of %s %s: %v",
 			route.Control.Path, route.Target.Kind, key, err)
 		return
 	}
 	logger.Info("applied a command from Home Assistant",
 		"target", key, "path", route.Control.Path.String())
+	r.record(ctx, route, payload, kubeassistantv1.ReasonWritten, "")
+}
+
+// reject emits the event for a command that was not written and records it in the binding's status.
+func (r *CommandRouter) reject(ctx context.Context, route Route, payload, reason, note string, args ...any) {
+	r.event(route, reason, note, args...)
+	r.record(ctx, route, payload, reason, fmt.Sprintf(note, args...))
 }
 
 // declaredType is the type the target's schema declares at the control's

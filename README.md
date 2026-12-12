@@ -161,6 +161,26 @@ A payload that does not convert, such as `2.5` for an integer field, is refused
 with a Warning event `CommandRefused` on the binding and is not written. A write
 the API server rejects is a `CommandFailed` event.
 
+`status.commands` on the binding keeps the last command each control received,
+whether it was written or not, so `kubectl get devicebinding media -o yaml` shows
+what Home Assistant asked for last:
+
+```yaml
+status:
+  commands:
+    - control: replicas
+      deviceID: ns_media_media_jellyfin
+      target: {namespace: media, name: jellyfin}
+      payload: "2.5"
+      reason: CommandRefused
+      message: '"2.5" is not an integer'
+      time: "2026-12-12T21:40:07Z"
+```
+
+A control keeps one entry, replaced by its next command, and a binding keeps the
+16 newest. The list is written under its own field manager,
+`kubeassistant-commands`.
+
 ## How ownership works
 
 A command is written as a JSON merge patch of that one field, with field

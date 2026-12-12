@@ -6,19 +6,17 @@ kubeassistant is in beta. Every kind is `kubeassistant.taumatix.dev/v1`. An entr
 adds a new optional field or accepts a new value where it can; a break that cannot be avoided is
 named in the CHANGELOG, in a minor release, until 1.0.
 
-Entries 1 to 4 come first: paths validated against the target's CRD when a binding is applied,
-CEL value expressions, bindings checked against the Home Assistant they target, and a status to
-troubleshoot from. Each `DeviceBinding` already reports `status.entities`, typed reasons in
+Entries 2 to 4 come first: paths validated against the target's CRD when a binding is applied,
+CEL value expressions, and bindings checked against the Home Assistant they target. Each `DeviceBinding` already reports `status.entities`, typed reasons in
 `api/v1` and an Event per `Ready` transition; these are the rest.
 
-## 1. Command status on device bindings
+## 1. Run the live suite against the new statuses
 
-`HomeAssistantEntityBinding` now has `status.fields[]` (CHANGELOG, Unreleased). Device bindings
-still record the last command per entity only as an Event. Record it in status (target object,
-payload, time, `CommandRefused`/`CommandFailed` or written); the router holds it today only as an
-Event, and writing it needs a field manager of its own beside the reconciler's status apply. Test
-it in the envtest suite and the live suite's entity binding, which has not been run against the new
-`status.fields` (it needs a real Home Assistant). **Blocked by:** nothing.
+`status.fields` on `HomeAssistantEntityBinding` and `status.commands` on the device bindings are
+tested in envtest, against a broker and a fake Home Assistant. The live suite has not been run
+since either arrived, because it needs a real Home Assistant. Run it, and add the assertions that
+a command from Home Assistant leaves its entry in `status.commands`. **Blocked by:** a Home
+Assistant to run against.
 
 ## 2. Reject an invalid path when the binding is applied
 
@@ -40,10 +38,10 @@ An unknown entity id in a `HomeAssistantEntityBinding` shows only as text in `Re
 and a `HomeAssistantDevice.spec.entities[].service` that Home Assistant does not offer is found
 only when the call fails. The mirror's WebSocket connection can answer both: entity ids from the
 state store it holds, services from `get_services` (refetched on `service_registered` /
-`service_removed`). Report `EntityNotFound` per field (entry 1's `status.fields`) and
+`service_removed`). Report `EntityNotFound` per field (the entity binding's `status.fields`) and
 `ServiceNotFound` in `status.commands[].error` before calling, with the service's accepted
 `fields` checked against the command's data. Test against the live Home Assistant in the
-integration suite. **Blocked by:** entry 1 for the per-field status.
+integration suite. **Blocked by:** nothing.
 
 ## 4. CEL value expressions
 
@@ -136,12 +134,12 @@ informer. **Blocked by:** nothing.
 
 ## 13. Leave beta
 
-The beta label comes off when entries 1 to 4 have shipped, because they decide what a binding
+The beta label comes off when entries 2 to 4 have shipped, because they decide what a binding
 accepts and reports, and when someone other than the author has run the install on a cluster and
 the issues that turned up are closed. Then tag `v1.0.0`, pin it in `config/default`, and drop the
 beta wording from the README, the documentation site and `UPSTREAM.md`'s notes. From that tag the
 v1 promise in the README's Stability section is the whole promise: additive changes only, a `v2`
-and a `MIGRATION.md` for a break. **Blocked by:** entries 1 to 4.
+and a `MIGRATION.md` for a break. **Blocked by:** entries 2 to 4.
 
 ## 14. Mirroring: only the selected entities' traffic
 

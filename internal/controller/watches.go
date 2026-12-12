@@ -8,6 +8,7 @@ import (
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	ctrl "sigs.k8s.io/controller-runtime"
+	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 	"sigs.k8s.io/controller-runtime/pkg/handler"
 	"sigs.k8s.io/controller-runtime/pkg/source"
@@ -77,16 +78,17 @@ func (r *BindingReconciler) SetupWithManager(mgr ctrl.Manager, resync *Resync) e
 	r.Watches = watches
 	r.Targets = watches
 
-	builder := ctrl.NewControllerManagedBy(mgr).
-		For(&kubeassistantv1.DeviceBinding{}).
-		Watches(&kubeassistantv1.ClusterDeviceBinding{}, &handler.EnqueueRequestForObject{}).
+	bld := ctrl.NewControllerManagedBy(mgr).
+		For(&kubeassistantv1.DeviceBinding{}, builder.WithPredicates(ignoreCommandStatus())).
+		Watches(&kubeassistantv1.ClusterDeviceBinding{}, &handler.EnqueueRequestForObject{},
+			builder.WithPredicates(ignoreCommandStatus())).
 		Watches(&corev1.Namespace{}, handler.EnqueueRequestsFromMapFunc(r.clusterBindingsWithNamespaceSelector)).
 		WatchesRawSource(source.Channel(watches.Events(), handler.EnqueueRequestsFromMapFunc(
 			func(ctx context.Context, target client.Object) []ctrl.Request {
 				return r.bindingsOf(target.GetObjectKind().GroupVersionKind())(ctx, target)
 			})))
 	if resync != nil {
-		builder = builder.WatchesRawSource(resync.source(mgr.GetCache()))
+		bld = bld.WatchesRawSource(resync.source(mgr.GetCache()))
 	}
-	return builder.Named("binding").Complete(r)
+	return bld.Named("binding").Complete(r)
 }

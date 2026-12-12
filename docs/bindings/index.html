@@ -132,6 +132,17 @@ spec:
     <p>On any change to a target, the value at each path is published retained: a string as is, a number in decimal, a bool as the domain's <code>payloadOn</code> or <code>payloadOff</code> (default <code>ON</code> and <code>OFF</code>), and a map or list as JSON. An absent field publishes nothing, so Home Assistant shows the entity as unknown.</p>
     <p>A command is converted to the type the target kind's schema declares for the field, read from the OpenAPI v3 schema the API server publishes: a <code>number</code> field holding <code>20</code> accepts <code>20.5</code>, a <code>text</code> entity on an absent integer field writes an integer, and an int-or-string field such as <code>maxSurge</code> takes <code>3</code> as an integer and <code>25%</code> as a string. Where the schema says nothing, as under <code>x-kubernetes-preserve-unknown-fields</code>, the value the field holds decides, and where it is absent too, the domain does: <code>number</code> is numeric, <code>switch</code> is a bool, anything else a string.</p>
     <p>A payload that does not convert, such as <code>2.5</code> for an integer field, is refused with a Warning event <code>CommandRefused</code> on the binding and is not written. A write the API server rejects is a <code>CommandFailed</code> event.</p>
+    <p><code>status.commands</code> on the binding keeps the last command each control received, written or not, so <code>kubectl get devicebinding media -o yaml</code> shows what Home Assistant asked for last:</p>
+    <pre><code>status:
+  commands:
+    - control: replicas
+      deviceID: ns_media_media_jellyfin
+      target: {namespace: media, name: jellyfin}
+      payload: "2.5"
+      reason: CommandRefused
+      message: '"2.5" is not an integer'
+      time: "2026-12-12T21:40:07Z"</code></pre>
+    <p>A control keeps one entry, replaced by its next command, and a binding keeps the 16 newest. The list is written under its own field manager, <code>kubeassistant-commands</code>.</p>
 
     <h2 id="ownership">How ownership works</h2>
     <p>A command is written as a JSON merge patch of that one field, with field manager <code>home-assistant</code>. The API server records <code>home-assistant</code> as the field's owner, taking it from whichever manager held it before, as a forced apply would:</p>
