@@ -69,17 +69,7 @@ suite. Home Assistant's log in the integration suite already shows the cost: one
 with one entity is processed as a device discovery payload two or three times within its first
 second, each time "sending update" for an unchanged component. **Blocked by:** nothing.
 
-## 6. An invalid binding keeps serving its last good routes
-
-A binding edited into an invalid state (`InvalidEntities`, `InvalidPath`, `InvalidSelector`) keeps
-its published devices, which is deliberate, but also keeps its command routes, which still write
-through the paths of the binding as it was. Someone fixing a misspelled path sees the binding
-refuse it while Home Assistant keeps writing to the old field. Decide whether an invalid binding
-drops its routes (commands are dropped until it is fixed) or its devices go unavailable, and test
-it in the envtest suite by editing a working binding into each invalid state. **Blocked by:**
-nothing.
-
-## 7. Address list elements
+## 6. Address list elements
 
 Paths cannot reach into lists, so a container's image, a port, or an entry of `status.conditions`
 cannot be bound. Reading is straightforward (`[0]`, or `[type="Ready"]` for a list keyed by a
@@ -87,7 +77,7 @@ field). Writing needs the list's merge semantics: an apply patch setting one ele
 list replaces the whole list and takes ownership of it. Support keyed elements of `listType=map`
 lists first, read-only for anything else. **Blocked by:** nothing.
 
-## 8. Mixed-control domains and state-only topics
+## 7. Mixed-control domains and state-only topics
 
 `cover` and `vacuum` have a plain control and named ones; a binding maps either the plain one with
 `path` or named ones with `channels`, never both. Climate's `current_temperature` and similar
@@ -96,7 +86,7 @@ published as `payloadOn`/`payloadOff` even when `stateOn`/`stateOff` differ. Let
 plain control, add the domains' state-only topics to what the generator emits, and encode bools
 with `stateOn`/`stateOff` where set. **Blocked by:** nothing.
 
-## 9. A read-only control still looks controllable
+## 8. A read-only control still looks controllable
 
 Home Assistant 2026.11.3 refuses a `number`, `switch` or other read-write MQTT domain without a
 `command_topic` ("required key not provided"), so a `readOnly` entity, and any
@@ -107,7 +97,7 @@ such a command, so the binding says why, and say in the binding's status that th
 read-only; a binding that wants no control at all should use `sensor` or `binary_sensor`.
 **Blocked by:** nothing.
 
-## 10. Entity options from the schema
+## 9. Entity options from the schema
 
 The schema that now types commands also bounds them: an `enum` is a `select` entity's options, and
 `minimum`, `maximum` and `multipleOf` are a `number` entity's `min`, `max` and `step`. Today a
@@ -115,7 +105,7 @@ binding repeats them by hand, and a `number` entity with Home Assistant's defaul
 offers values the API server will refuse. Default each option from the schema where the binding
 leaves it unset, and test it with the envtest suite's Thermostat CRD. **Blocked by:** nothing.
 
-## 11. Commands without `patch` publish read-only
+## 10. Commands without `patch` publish read-only
 
 Access is reviewed for `list` and `watch` only. A binding whose namespace grants those but not
 `patch` publishes writable entities whose every command fails with a `CommandFailed` event. Review
@@ -123,7 +113,7 @@ Access is reviewed for `list` and `watch` only. A binding whose namespace grants
 condition saying why. Now that a namespaced Role is enough to publish, a grant missing `patch` is
 the likelier mistake. **Blocked by:** nothing.
 
-## 12. Cluster bindings watch only the namespaces they select
+## 11. Cluster bindings watch only the namespaces they select
 
 A `ClusterDeviceBinding` with a `namespaceSelector` on a namespaced kind still watches across the
 cluster and needs a cluster-wide grant, though it reads only the namespaces it selects. Watch each
@@ -132,7 +122,7 @@ each, following namespace label changes. Measure first: every scope is its own c
 watch connection, so a selector matching dozens of namespaces may cost more than one cluster-wide
 informer. **Blocked by:** nothing.
 
-## 13. Leave beta
+## 12. Leave beta
 
 The beta label comes off when entries 2 to 4 have shipped, because they decide what a binding
 accepts and reports, and when someone other than the author has run the install on a cluster and
@@ -141,7 +131,7 @@ beta wording from the README, the documentation site and `UPSTREAM.md`'s notes. 
 v1 promise in the README's Stability section is the whole promise: additive changes only, a `v2`
 and a `MIGRATION.md` for a break. **Blocked by:** entries 2 to 4.
 
-## 14. Mirroring: only the selected entities' traffic
+## 13. Mirroring: only the selected entities' traffic
 
 Mirroring (over the WebSocket API) subscribes to every `state_changed` event and holds
 every entity's state, selected or not. Home Assistant 2026.11.3 has `subscribe_entities`, which
@@ -149,7 +139,7 @@ takes a list of entity ids: subscribe to the entities of selected devices and bo
 and resubscribe when that set changes. Measure first: count events received in the live suite with
 and without. **Blocked by:** nothing.
 
-## 15. Mirroring: a status too large for the object
+## 14. Mirroring: a status too large for the object
 
 A `HomeAssistantDevice`'s status holds every enabled entity with its attributes, each attribute
 capped at 2 KiB. A device with hundreds of entities (a media server, an energy monitor) could
@@ -157,7 +147,7 @@ reach the API server's 1.5 MiB object limit, and then every status write fails. 
 largest device on a real installation, and decide whether to cap entities per object, drop
 attributes first, or report it as a condition. **Blocked by:** nothing.
 
-## 16. Mirroring: write back from entity bindings
+## 15. Mirroring: write back from entity bindings
 
 A `HomeAssistantEntityBinding` writes Home Assistant into a field and never the other way. Turning
 a field change into a service call needs a rule against the loop (our own write must not become a
@@ -165,7 +155,7 @@ command) and the same edge-triggered record `HomeAssistantDevice` keeps. Wait fo
 `HomeAssistantDevice.spec.entities` already operates any entity of a mirrored device.
 **Blocked by:** a user asking.
 
-## 17. Give the read connection back to homeassistant-go
+## 16. Give the read connection back to homeassistant-go
 
 `internal/hagobroker/reader.go` exists because homeassistant-go v1.0.0's `Subscribe` drops the
 oldest message once 256 are queued, and offers no way to subscribe without that queue. A retained
@@ -176,7 +166,7 @@ connections already share credentials and trust store (`hagobroker.Dial`); the r
 keep that, and the tests in `internal/hagobroker/auth_test.go` and `brokertls` say whether it does.
 **Blocked by:** a homeassistant-go release.
 
-## 18. Mutual TLS, and a TLS configuration for homeassistant-go (after 1.0)
+## 17. Mutual TLS, and a TLS configuration for homeassistant-go (after 1.0)
 
 The publishing connection's `tls.Config` is built inside homeassistant-go v1.0.0 with nothing but
 `MinVersion` (`mqtt/conn_v5.go:140`, and `mqtt/conn_v311.go:83` for 3.1.1), and no `Option` reaches
@@ -193,7 +183,7 @@ both connections and drop `TrustCAFile`. homeassistant-go v1.2.0 added `WithTLSC
 version built with here has it, so the line numbers above are from v1.0.0. **Blocked by:** nothing
 for the client certificate.
 
-## 19. A deposed leader's Last Will can land after the new leader's online (after 1.0)
+## 18. A deposed leader's Last Will can land after the new leader's online (after 1.0)
 
 A leader that loses its Lease exits without the clean shutdown (controller-runtime skips it), so
 the broker publishes its Last Will (`offline`). When the process exits, its socket closes and the
@@ -203,13 +193,13 @@ leader has published `online`, and the retained `offline` then marks every devic
 until the next leader change. Have the leader subscribe to its own availability topic and
 republish `online` when it sees `offline`. **Blocked by:** nothing.
 
-## 20. Authenticated metrics (after 1.0)
+## 19. Authenticated metrics (after 1.0)
 
 The metrics endpoint (`:8080`) serves plain HTTP with no authentication, and nothing scrapes it:
 serve it through controller-runtime's secure metrics with authn/authz, and ship a Service and an
 optional ServiceMonitor. **Blocked by:** nothing.
 
-## 21. Rotate the broker password without a restart (after 1.0)
+## 20. Rotate the broker password without a restart (after 1.0)
 
 The shipped Deployment passes the password as `$KUBEASSISTANT_BROKER_PASSWORD`, which is read at
 start, so a rotated Secret takes effect only when the pod restarts. `--broker-password-file` rereads

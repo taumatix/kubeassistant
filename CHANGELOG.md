@@ -7,6 +7,15 @@ beta: until 1.0 a change that cannot be additive is listed under "Changed"
 
 ## [Unreleased]
 
+### Changed
+
+- **A binding that turns invalid stops taking commands.** One edited into `InvalidPath`,
+  `InvalidEntities`, `InvalidSelector` or any other not-ready configuration state (a kind that does not
+  exist, a Secret target, no access) kept publishing its devices, which stays, and also kept writing
+  Home Assistant's commands through the paths it had before the edit, so a misspelt path was refused in
+  status while commands still landed on the old field. Its commands are now dropped until the binding
+  is valid again.
+
 ### Added
 
 - `DeviceBinding` and `ClusterDeviceBinding` have `status.commands`: the last command Home Assistant
