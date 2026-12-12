@@ -258,6 +258,29 @@ type FieldStatus struct {
 	Message string `json:"message,omitempty"`
 }
 
+// ReceivedCommand is the last command Home Assistant sent to one control of one device: what was
+// asked, when, and whether it was written.
+type ReceivedCommand struct {
+	// DeviceID is the device the command was for.
+	DeviceID string `json:"deviceID"`
+	// Control is the entity's name in spec.entities, followed by "/" and the channel for an entity
+	// with channels.
+	Control string `json:"control"`
+	// Target is the object the device represents.
+	Target BoundObject `json:"target"`
+	// Payload is what Home Assistant sent, cut to 128 characters.
+	// +optional
+	Payload string `json:"payload,omitempty"`
+	// Time is when the operator handled the command.
+	Time metav1.Time `json:"time"`
+	// Reason is Written when the target was patched, CommandRefused when the payload does not fit
+	// the field, and CommandFailed when reading or writing the target failed.
+	Reason string `json:"reason"`
+	// Message says what was wrong; empty when the command was written.
+	// +optional
+	Message string `json:"message,omitempty"`
+}
+
 // DeviceBindingStatus records what a binding published, so a device whose
 // object stopped matching, or was deleted while the operator was down, can be
 // retracted.
@@ -285,6 +308,15 @@ type DeviceBindingStatus struct {
 	// +listMapKey=name
 	// +kubebuilder:validation:MaxItems=64
 	Entities []EntityStatus `json:"entities,omitempty"`
+
+	// Commands are the most recent commands from Home Assistant, one per control, newest first. At
+	// most 16 are kept; a command for a control already listed replaces its entry.
+	// +optional
+	// +listType=map
+	// +listMapKey=deviceID
+	// +listMapKey=control
+	// +kubebuilder:validation:MaxItems=16
+	Commands []ReceivedCommand `json:"commands,omitempty"`
 
 	// +optional
 	// +listType=map

@@ -17,6 +17,10 @@ const (
 	// ManagerKubeassistant owns the controller's own bookkeeping: a binding's
 	// status.
 	ManagerKubeassistant = "kubeassistant"
+	// ManagerCommands owns status.commands of a binding: the commands Home Assistant sent. It is not
+	// ManagerKubeassistant because the reconciler's apply would take the list away, as an apply
+	// removes what its manager owned and no longer sets.
+	ManagerCommands = "kubeassistant-commands"
 )
 
 // sanitizeTestName turns a Go test name into a valid namespace name.

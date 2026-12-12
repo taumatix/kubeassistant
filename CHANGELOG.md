@@ -9,6 +9,11 @@ beta: until 1.0 a change that cannot be additive is listed under "Changed"
 
 ### Added
 
+- `DeviceBinding` and `ClusterDeviceBinding` have `status.commands`: the last command Home Assistant
+  sent to each control, with the object it was for, the payload, the time, and `Written`,
+  `CommandRefused` or `CommandFailed` with the reason. A later command for the same control
+  replaces its entry, and the 16 newest are kept. Until now a refused or failed command was an
+  Event and nothing else. Apply the new CRDs when upgrading.
 - `HomeAssistantEntityBinding` has `status.fields`: for each field, its type, the value last
   written and when, and a `reason` and `message` when it is not following Home Assistant
   (`EntityNotFound`, `AttributeRedacted`, `InvalidPath`, `NotConvertible`). Until now one joined

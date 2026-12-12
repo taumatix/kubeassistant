@@ -4973,6 +4973,64 @@ spec:
               object stopped matching, or was deleted while the operator was down, can be
               retracted.
             properties:
+              commands:
+                description: |-
+                  Commands are the most recent commands from Home Assistant, one per control, newest first. At
+                  most 16 are kept; a command for a control already listed replaces its entry.
+                items:
+                  description: |-
+                    ReceivedCommand is the last command Home Assistant sent to one control of one device: what was
+                    asked, when, and whether it was written.
+                  properties:
+                    control:
+                      description: |-
+                        Control is the entity's name in spec.entities, followed by "/" and the channel for an entity
+                        with channels.
+                      type: string
+                    deviceID:
+                      description: DeviceID is the device the command was for.
+                      type: string
+                    message:
+                      description: Message says what was wrong; empty when the command
+                        was written.
+                      type: string
+                    payload:
+                      description: Payload is what Home Assistant sent, cut to 128
+                        characters.
+                      type: string
+                    reason:
+                      description: |-
+                        Reason is Written when the target was patched, CommandRefused when the payload does not fit
+                        the field, and CommandFailed when reading or writing the target failed.
+                      type: string
+                    target:
+                      description: Target is the object the device represents.
+                      properties:
+                        name:
+                          type: string
+                        namespace:
+                          description: Namespace is empty for a cluster-scoped object.
+                          type: string
+                      required:
+                      - name
+                      type: object
+                    time:
+                      description: Time is when the operator handled the command.
+                      format: date-time
+                      type: string
+                  required:
+                  - control
+                  - deviceID
+                  - reason
+                  - target
+                  - time
+                  type: object
+                maxItems: 16
+                type: array
+                x-kubernetes-list-map-keys:
+                - deviceID
+                - control
+                x-kubernetes-list-type: map
               components:
                 additionalProperties:
                   type: string
