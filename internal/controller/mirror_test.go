@@ -486,6 +486,13 @@ func TestEntityBindingTypesWritesFromTheTargetsSchema(t *testing.T) {
 		return conditionStatus(binding.Status.Conditions, kubeassistantv1.ConditionReady) == metav1.ConditionFalse
 	}, eventually, 20*time.Millisecond)
 	assert.Contains(t, binding.Status.Conditions[0].Message, ".spec.nowhere")
+
+	// The status names the path, with the type the schema declares for the others.
+	nowhere := fieldStatus(binding, ".spec.nowhere")
+	require.NotNil(t, nowhere)
+	assert.Equal(t, kubeassistantv1.ReasonInvalidPath, nowhere.Reason)
+	assert.Equal(t, "number", fieldStatus(binding, ".spec.target").Type)
+	assert.Equal(t, "int-or-string", fieldStatus(binding, ".spec.fan").Type)
 }
 
 func TestEntityBindingNeverCopiesACameraToken(t *testing.T) {

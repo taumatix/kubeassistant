@@ -56,13 +56,48 @@ func (r *EntityBindingReconciler) Reconcile(ctx context.Context, req ctrl.Reques
 	if err := r.Client.Get(ctx, req.NamespacedName, b); err != nil {
 		return ctrl.Result{}, client.IgnoreNotFound(err)
 	}
-	ready := r.write(ctx, b)
-	return ctrl.Result{}, r.writeStatus(ctx, b, ready)
+	ready, fields := r.write(ctx, b)
+	return ctrl.Result{}, r.writeStatus(ctx, b, ready, fields)
 }
 
-func (r *EntityBindingReconciler) write(ctx context.Context, b *kubeassistantv1.HomeAssistantEntityBinding) metav1.Condition {
+// fieldKey identifies a spec field in the status that came before it.
+func fieldKey(entity kubeassistantv1.EntityID, attribute string, path kubeassistantv1.FieldPath) string {
+	return string(entity) + "\x00" + attribute + "\x00" + string(path)
+}
+
+// valueLimit is how much of a written value the status keeps.
+const valueLimit = 256
+
+// jsonValue renders a written value for the status, cut at valueLimit bytes.
+func jsonValue(value any) string {
+	body, err := json.Marshal(value)
+	if err != nil {
+		return ""
+	}
+	if len(body) <= valueLimit {
+		return string(body)
+	}
+	return strings.ToValidUTF8(string(body[:valueLimit-3]), "") + "..."
+}
+
+func (r *EntityBindingReconciler) write(ctx context.Context, b *kubeassistantv1.HomeAssistantEntityBinding) (metav1.Condition, []kubeassistantv1.EntityBindingFieldStatus) {
+	// One status per spec field, in order. What an earlier write left (the
+	// value and when) is carried until the field is written again, so an
+	// outage or an unavailable entity does not erase it.
+	previous := map[string]kubeassistantv1.EntityBindingFieldStatus{}
+	for _, f := range b.Status.Fields {
+		previous[fieldKey(f.EntityID, f.Attribute, f.Path)] = f
+	}
+	fields := make([]kubeassistantv1.EntityBindingFieldStatus, len(b.Spec.Fields))
+	for i, f := range b.Spec.Fields {
+		fields[i] = kubeassistantv1.EntityBindingFieldStatus{EntityID: f.EntityID, Attribute: f.Attribute, Path: f.Path}
+		if old, ok := previous[fieldKey(f.EntityID, f.Attribute, f.Path)]; ok {
+			fields[i].Value, fields[i].WrittenAt, fields[i].Type = old.Value, old.WrittenAt, old.Type
+		}
+	}
+
 	if !r.Store.Connected() {
-		return notReady("Disconnected", "not connected to Home Assistant; the target keeps its values")
+		return notReady(kubeassistantv1.ReasonDisconnected, "not connected to Home Assistant; the target keeps its values"), fields
 	}
 
 	gvk := schema.FromAPIVersionAndKind(b.Spec.Target.APIVersion, b.Spec.Target.Kind)
@@ -70,14 +105,14 @@ func (r *EntityBindingReconciler) write(ctx context.Context, b *kubeassistantv1.
 	target.SetGroupVersionKind(gvk)
 	key := client.ObjectKey{Namespace: b.Namespace, Name: b.Spec.Target.Name}
 	if err := r.Targets.Get(ctx, key, target); err != nil {
-		reason := "TargetUnreadable"
+		reason := kubeassistantv1.ReasonTargetUnreadable
 		switch {
 		case apierrors.IsNotFound(err), meta.IsNoMatchError(err):
-			reason = "TargetNotFound"
+			reason = kubeassistantv1.ReasonTargetNotFound
 		case apierrors.IsForbidden(err):
-			reason = "Forbidden"
+			reason = kubeassistantv1.ReasonForbidden
 		}
-		return notReady(reason, fmt.Sprintf("reading %s %s: %v", gvk.Kind, key.Name, err))
+		return notReady(reason, fmt.Sprintf("reading %s %s: %v", gvk.Kind, key.Name, err)), fields
 	}
 
 	// One merge patch of the fields that changed, as for commands (see
@@ -87,57 +122,77 @@ func (r *EntityBindingReconciler) write(ctx context.Context, b *kubeassistantv1.
 	patch := map[string]any{}
 	var problems []string
 	written := 0
-	for _, field := range b.Spec.Fields {
+	// changed holds what the patch puts in each field, by index into fields.
+	changed := map[int]any{}
+	fail := func(i int, reason, message string) {
+		fields[i].Reason, fields[i].Message = reason, message
+		problems = append(problems, message)
+	}
+	for i, field := range b.Spec.Fields {
 		path, err := fieldpath.Parse(string(field.Path))
 		if err != nil {
-			problems = append(problems, fmt.Sprintf("%s: %v", field.Path, err))
+			fail(i, kubeassistantv1.ReasonInvalidPath, fmt.Sprintf("%s: %v", field.Path, err))
 			continue
 		}
-		value, ok, why := r.value(field)
+		value, ok, reason, why := r.value(field)
 		if !ok {
 			if why != "" {
-				problems = append(problems, why)
+				fail(i, reason, why)
 			}
 			continue
 		}
 		current, present := path.Get(target.Object)
 		kind, err := r.kind(ctx, gvk, path, current, present)
 		if err != nil {
-			problems = append(problems, fmt.Sprintf("%s: %v", field.Path, err))
+			fail(i, kubeassistantv1.ReasonInvalidPath, fmt.Sprintf("%s: %v", field.Path, err))
 			continue
+		}
+		fields[i].Type = ""
+		if kind != hamirror.KindUnknown {
+			fields[i].Type = kind.String()
 		}
 		converted, err := hamirror.ConvertValue(value, kind)
 		if err != nil {
-			problems = append(problems, fmt.Sprintf("%s into %s: %v", field.EntityID, field.Path, err))
+			fail(i, kubeassistantv1.ReasonNotConvertible, fmt.Sprintf("%s into %s: %v", field.EntityID, field.Path, err))
 			continue
 		}
 		written++
 		if present && equality.Semantic.DeepEqual(current, normalise(converted)) {
+			// Already there. A value this operator did not write has no time.
+			if fields[i].Value == "" {
+				changed[i] = converted
+			}
 			continue
 		}
 		setPath(patch, path.Segments(), converted)
+		changed[i] = converted
 	}
 
 	if len(patch) > 0 {
 		body, err := json.Marshal(patch)
 		if err != nil {
-			return notReady("WriteFailed", fmt.Sprintf("encoding the patch: %v", err))
+			return notReady(kubeassistantv1.ReasonWriteFailed, fmt.Sprintf("encoding the patch: %v", err)), fields
 		}
 		if err := r.Client.Patch(ctx, target, client.RawPatch(types.MergePatchType, body),
 			client.FieldOwner(ManagerHomeAssistantMirror)); err != nil {
-			reason := "WriteFailed"
+			reason := kubeassistantv1.ReasonWriteFailed
 			if apierrors.IsForbidden(err) {
-				reason = "Forbidden"
+				reason = kubeassistantv1.ReasonForbidden
 			}
-			return notReady(reason, fmt.Sprintf("writing %s %s: %v", gvk.Kind, key.Name, err))
+			return notReady(reason, fmt.Sprintf("writing %s %s: %v", gvk.Kind, key.Name, err)), fields
 		}
+	}
+	now := metav1.Now()
+	for i, value := range changed {
+		fields[i].Value = jsonValue(value)
+		fields[i].WrittenAt = &now
 	}
 
 	if len(problems) > 0 {
-		return notReady("FieldsNotWritten", strings.Join(problems, "; "))
+		return notReady(kubeassistantv1.ReasonFieldsNotWritten, strings.Join(problems, "; ")), fields
 	}
-	return condition(kubeassistantv1.ConditionReady, metav1.ConditionTrue, "Written",
-		fmt.Sprintf("%d fields follow Home Assistant", written))
+	return condition(kubeassistantv1.ConditionReady, metav1.ConditionTrue, kubeassistantv1.ReasonWritten,
+		fmt.Sprintf("%d fields follow Home Assistant", written)), fields
 }
 
 // kind is the field's type: what the target kind's published schema declares,
@@ -195,27 +250,28 @@ func normalise(value any) any {
 
 // value returns the Home Assistant value a field takes. ok is false when
 // there is nothing to write, with why set when that is a problem rather than
-// an entity that is momentarily unavailable.
-func (r *EntityBindingReconciler) value(field kubeassistantv1.EntityBindingField) (value any, ok bool, why string) {
+// an entity that is momentarily unavailable, and reason saying which.
+func (r *EntityBindingReconciler) value(field kubeassistantv1.EntityBindingField) (value any, ok bool, reason, why string) {
 	state, found := r.Store.State(string(field.EntityID))
 	if !found {
-		return nil, false, fmt.Sprintf("%s: no such entity", field.EntityID)
+		return nil, false, kubeassistantv1.ReasonEntityNotFound, fmt.Sprintf("%s: no such entity", field.EntityID)
 	}
 	if field.Attribute == "" {
 		if unsetStates[state.State] {
-			return nil, false, ""
+			return nil, false, "", ""
 		}
-		return state.State, true, ""
+		return state.State, true, "", ""
 	}
 	attribute, found := state.Attributes[field.Attribute]
 	if !found || attribute == nil {
-		return nil, false, ""
+		return nil, false, "", ""
 	}
 	attribute, allowed := hamirror.Redact(field.Attribute, attribute)
 	if !allowed {
-		return nil, false, fmt.Sprintf("%s: %s is never copied out of Home Assistant", field.EntityID, field.Attribute)
+		return nil, false, kubeassistantv1.ReasonAttributeRedacted,
+			fmt.Sprintf("%s: %s is never copied out of Home Assistant", field.EntityID, field.Attribute)
 	}
-	return attribute, true, ""
+	return attribute, true, "", ""
 }
 
 func setPath(object map[string]any, segments []string, value any) {
@@ -235,11 +291,13 @@ func (r *EntityBindingReconciler) writeStatus(
 	ctx context.Context,
 	b *kubeassistantv1.HomeAssistantEntityBinding,
 	ready metav1.Condition,
+	fields []kubeassistantv1.EntityBindingFieldStatus,
 ) error {
 	before := b.Status.DeepCopy()
 	b.Status.ObservedGeneration = b.Generation
 	ready.ObservedGeneration = b.Generation
 	meta.SetStatusCondition(&b.Status.Conditions, ready)
+	b.Status.Fields = fields
 	if equality.Semantic.DeepEqual(before, &b.Status) {
 		return nil
 	}

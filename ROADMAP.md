@@ -11,18 +11,14 @@ CEL value expressions, bindings checked against the Home Assistant they target, 
 troubleshoot from. Each `DeviceBinding` already reports `status.entities`, typed reasons in
 `api/v1` and an Event per `Ready` transition; these are the rest.
 
-## 1. Entity binding and command status
+## 1. Command status on device bindings
 
-`HomeAssistantEntityBinding` reports one `Ready` condition whose message joins every problem with
-`; `. Give it `status.fields[]` as `DeviceBinding` has `status.entities[]`: per field, the entity
-id and attribute, the path, the type the target's schema declares, the value last written and when,
-and a reason (`EntityNotFound`, `AttributeRedacted`, `InvalidPath`, `NotConvertible`) with its
-message. Export its reasons (`Disconnected`, `TargetNotFound`, `WriteFailed`, `FieldsNotWritten`,
-`Written`) in `api/v1` as the binding's are. Then, on device bindings, record the last command per
-entity (target object, payload, time, `CommandRefused`/`CommandFailed` or written): the router
-holds it today only as an Event, and writing it needs a field manager of its own beside the
-reconciler's status apply. Test it in the envtest suite and the live suite's entity binding.
-**Blocked by:** nothing.
+`HomeAssistantEntityBinding` now has `status.fields[]` (CHANGELOG, Unreleased). Device bindings
+still record the last command per entity only as an Event. Record it in status (target object,
+payload, time, `CommandRefused`/`CommandFailed` or written); the router holds it today only as an
+Event, and writing it needs a field manager of its own beside the reconciler's status apply. Test
+it in the envtest suite and the live suite's entity binding, which has not been run against the new
+`status.fields` (it needs a real Home Assistant). **Blocked by:** nothing.
 
 ## 2. Reject an invalid path when the binding is applied
 

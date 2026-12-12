@@ -9,6 +9,12 @@ beta: until 1.0 a change that cannot be additive is listed under "Changed"
 
 ### Added
 
+- `HomeAssistantEntityBinding` has `status.fields`: for each field, its type, the value last
+  written and when, and a `reason` and `message` when it is not following Home Assistant
+  (`EntityNotFound`, `AttributeRedacted`, `InvalidPath`, `NotConvertible`). Until now one joined
+  message in `Ready` was all there was. The `Ready` reasons (`Disconnected`, `TargetNotFound`,
+  `WriteFailed`, `FieldsNotWritten`, `Written`) are now constants in `api/v1`. Apply the new CRD
+  when upgrading.
 - Cover entities accept `closedTiltPositions`, `openTiltPosition`, `tiltStartAngle` and
   `tiltEndAngle`. Apply the new CRDs when upgrading.
 

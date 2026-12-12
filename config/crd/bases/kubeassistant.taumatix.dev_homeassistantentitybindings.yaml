@@ -180,6 +180,61 @@ spec:
                 x-kubernetes-list-map-keys:
                 - type
                 x-kubernetes-list-type: map
+              fields:
+                description: Fields has one entry for each field of the spec, in its
+                  order.
+                items:
+                  description: |-
+                    EntityBindingFieldStatus is one field of a HomeAssistantEntityBinding, as
+                    the operator last handled it.
+                  properties:
+                    attribute:
+                      type: string
+                    entityID:
+                      description: EntityID names a Home Assistant entity, domain.object_id.
+                      maxLength: 255
+                      pattern: ^[a-z0-9_]+\.[a-z0-9_]+$
+                      type: string
+                    message:
+                      description: Message says more about Reason.
+                      type: string
+                    path:
+                      description: |-
+                        FieldPath names one field of the target object: `.`-separated keys, with
+                        `["a.b"]` for a key that contains a dot, such as a label or annotation key.
+                        List elements cannot be addressed.
+                      maxLength: 256
+                      pattern: ^\.[^.\[\]"]+(\.[^.\[\]"]+|\["[^"]+"\])*$
+                      type: string
+                    reason:
+                      description: |-
+                        Reason is why the field is not following Home Assistant: one of
+                        EntityNotFound, AttributeRedacted, InvalidPath and NotConvertible. Empty
+                        when it is.
+                      type: string
+                    type:
+                      description: |-
+                        Type is what the target kind's schema declares for the path: string,
+                        integer, number, boolean, int-or-string, object or array. Empty when the
+                        kind publishes no schema or says nothing about the path.
+                      type: string
+                    value:
+                      description: |-
+                        Value is the value last written, as JSON, cut to 256 bytes. It is kept
+                        while the entity is unavailable.
+                      maxLength: 256
+                      type: string
+                    writtenAt:
+                      description: WrittenAt is when Value was written. It moves only
+                        when the value does.
+                      format: date-time
+                      type: string
+                  required:
+                  - entityID
+                  - path
+                  type: object
+                type: array
+                x-kubernetes-list-type: atomic
               observedGeneration:
                 format: int64
                 type: integer
