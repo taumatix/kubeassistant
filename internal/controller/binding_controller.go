@@ -123,6 +123,7 @@ func (r *BindingReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 	b.entityStatus = entities
 	if err != nil {
 		r.Watches.Unwatch(b.key())
+		r.Router.Remove(b.key())
 		return ctrl.Result{}, r.writeStatus(ctx, b, b.status.Devices, b.status.Components,
 			watchedUnknown(), notReady(kubeassistantv1.ReasonInvalidEntities, err.Error()))
 	}
@@ -191,6 +192,7 @@ func (r *BindingReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ct
 	if err != nil {
 		var invalid invalidSelectorError
 		if errors.As(err, &invalid) {
+			r.Router.Remove(b.key())
 			return ctrl.Result{}, r.writeStatus(ctx, b, b.status.Devices, b.status.Components,
 				watched, notReady(kubeassistantv1.ReasonInvalidSelector, err.Error()))
 		}
@@ -488,6 +490,9 @@ func (r *BindingReconciler) finalize(ctx context.Context, b *bindingView) error 
 // not list the kind, or has nothing to publish from it.
 func (r *BindingReconciler) unwatchable(ctx context.Context, b *bindingView, reason, message string) error {
 	r.Watches.Unwatch(b.key())
+	// The devices stay, but commands do not: a route is the binding's paths as they were, and a
+	// binding that no longer accepts them must not keep writing through them.
+	r.Router.Remove(b.key())
 	return r.writeStatus(ctx, b, b.status.Devices, b.status.Components,
 		condition(kubeassistantv1.ConditionTargetWatched, metav1.ConditionFalse, reason, message),
 		notReady(reason, message))

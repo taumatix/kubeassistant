@@ -139,7 +139,9 @@ installed a moment ago, carries `SchemaUnpublished` and is checked again 30
 seconds later. Each change of `Ready`'s status or reason is also recorded as an
 Event on the binding (`kubectl events --for devicebinding/<name>`), once per
 transition, beside the `CommandRefused` and `CommandFailed` events a command
-that is not written leaves.
+that is not written leaves. A binding that is not ready for one of these
+reasons keeps its devices in Home Assistant but takes no commands until it is
+valid again.
 
 ## State and commands
 
@@ -379,7 +381,7 @@ than a promise: a change that cannot be additive ships in a minor release and is
 named under "Changed" in the [CHANGELOG](CHANGELOG.md). From 1.0 a breaking change
 needs a `v2` API version and a `MIGRATION.md`, with v1 still served across at
 least one minor release. What 1.0 waits for is
-[ROADMAP.md](ROADMAP.md), entry 13.
+[ROADMAP.md](ROADMAP.md), entry 12.
 
 These behaviours are what the API is built around, and the last to change:
 
