@@ -13,6 +13,7 @@ import (
 	"k8s.io/apimachinery/pkg/api/meta"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/apis/meta/v1/unstructured"
+	"k8s.io/apimachinery/pkg/labels"
 	"k8s.io/apimachinery/pkg/runtime"
 	"k8s.io/apimachinery/pkg/runtime/schema"
 	"k8s.io/apimachinery/pkg/types"
@@ -769,8 +770,19 @@ func (b *bindingView) reference() client.Object {
 	return ref
 }
 
-// bindingsOf maps a target object to the bindings of its kind that may
-// select it: DeviceBindings in its namespace, and every ClusterDeviceBinding.
+// selects reports whether a binding's label selector may select object. A selector that does
+// not parse says yes, so the binding's own reconcile reports InvalidSelector.
+func selects(selector metav1.LabelSelector, object client.Object) bool {
+	parsed, err := metav1.LabelSelectorAsSelector(&selector)
+	if err != nil {
+		return true
+	}
+	return parsed.Matches(labels.Set(object.GetLabels()))
+}
+
+// bindingsOf maps a target object to the bindings of its kind whose selector may select it:
+// DeviceBindings in its namespace, and ClusterDeviceBindings. A ClusterDeviceBinding's namespace
+// selector is not checked here; its reconcile does that.
 func (r *BindingReconciler) bindingsOf(gvk schema.GroupVersionKind) handler.MapFunc {
 	apiVersion := gvk.GroupVersion().String()
 	return func(ctx context.Context, object client.Object) []ctrl.Request {
@@ -781,7 +793,7 @@ func (r *BindingReconciler) bindingsOf(gvk schema.GroupVersionKind) handler.MapF
 				log.FromContext(ctx).Error(err, "listing DeviceBindings for a target event")
 			}
 			for _, b := range namespaced.Items {
-				if b.Spec.Target.APIVersion == apiVersion && b.Spec.Target.Kind == gvk.Kind {
+				if b.Spec.Target.APIVersion == apiVersion && b.Spec.Target.Kind == gvk.Kind && selects(b.Spec.Target.Selector, object) {
 					requests = append(requests, ctrl.Request{NamespacedName: client.ObjectKeyFromObject(&b)})
 				}
 			}
@@ -791,7 +803,7 @@ func (r *BindingReconciler) bindingsOf(gvk schema.GroupVersionKind) handler.MapF
 			log.FromContext(ctx).Error(err, "listing ClusterDeviceBindings for a target event")
 		}
 		for _, b := range cluster.Items {
-			if b.Spec.Target.APIVersion == apiVersion && b.Spec.Target.Kind == gvk.Kind {
+			if b.Spec.Target.APIVersion == apiVersion && b.Spec.Target.Kind == gvk.Kind && selects(b.Spec.Target.Selector, object) {
 				requests = append(requests, ctrl.Request{NamespacedName: types.NamespacedName{Name: b.Name}})
 			}
 		}
