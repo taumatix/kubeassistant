@@ -10,7 +10,7 @@ file says which versions it was built and checked against.
   kind: go-module
   module: github.com/taumatix/homeassistant-go
   version: v1.3.0
-  checked: 2026-12-14
+  checked: 2026-12-16
   note: >-
     the publishing MQTT client, and the domains/ packages `make generate` reads to derive the
     per-domain CRD surface. A new Home Assistant domain or option reaches kubeassistant only by
@@ -22,7 +22,7 @@ file says which versions it was built and checked against.
   kind: go-module
   module: github.com/eclipse/paho.golang
   version: v0.24.0
-  checked: 2026-12-14
+  checked: 2026-12-16
   note: the subscribing MQTT 5 connection (internal/hagobroker)
 
 - name: home-assistant-image
@@ -55,6 +55,6 @@ file says which versions it was built and checked against.
   kind: go-module
   module: sigs.k8s.io/controller-runtime
   version: v0.25.3
-  checked: 2026-12-14
+  checked: 2026-12-16
   note: with k8s.io/* v0.37.1 and envtest 1.37.0 (ENVTEST_K8S_VERSION in the Makefile and ci.yml)
 ```
