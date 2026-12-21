@@ -7,6 +7,10 @@ beta: until 1.0 a change that cannot be additive is listed under "Changed"
 
 ## [Unreleased]
 
+### Changed
+
+- Built with homeassistant-go v1.4.0, up from v1.3.0, and `xdg-go/scram` v1.4.1. `make generate` produces no change.
+
 ## [0.2.0] - 2026-12-21
 
 ### Changed
