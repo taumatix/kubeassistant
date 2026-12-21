@@ -9,8 +9,8 @@ file says which versions it was built and checked against.
 - name: homeassistant-go
   kind: go-module
   module: github.com/taumatix/homeassistant-go
-  version: v1.3.0
-  checked: 2026-12-16
+  version: v1.4.0
+  checked: 2026-12-21
   note: >-
     the publishing MQTT client, and the domains/ packages `make generate` reads to derive the
     per-domain CRD surface. A new Home Assistant domain or option reaches kubeassistant only by
