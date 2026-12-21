@@ -208,3 +208,16 @@ variable is: with no Secret the file is missing and every connect fails, so the 
 no longer serve an anonymous broker. Mount the Secret as an optional volume and teach the operator
 that a missing password file means anonymous, or ship an overlay for authenticated brokers, and
 test a rotation across a reconnect. **Blocked by:** nothing.
+
+## 7. `TestAResyncRepublishesWhatTheBrokerForgot` fails about one run in three under `make test`
+
+Found on 2026-12-21 while preparing v0.2.0: it failed in a full `make test` and in one of three isolated reruns
+(`go test -race -run TestAResyncRepublishesWhatTheBrokerForgot ./internal/controller/` with the envtest binaries),
+with `…/replicas/state still retained` from `forget` in `resync_test.go`. `forget` publishes an empty retained
+payload for the config, state and availability topics and waits for the broker to hold none of them, but the
+operator is running and can publish the state again in between (a Deployment status update is enough), so the wait can
+fail through no fault of the resync under test. CI passed on the release PR and on `main`, so the failure is
+load-dependent. The leaked-goroutine dump above the assertion in the failing output is the leader-election
+renewal still running when the test ends; I have not looked at whether it matters. Quiesce the operator before
+`forget` (stop the manager, or wait for the state to stop changing), or have the test assert only what it owns, and run it
+with `-count=30` to show the flake is gone. **Blocked by:** nothing.
