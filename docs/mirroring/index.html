@@ -65,7 +65,7 @@
     <p><code>config/mirror</code> is the install with mirroring on: <code>config/default</code> plus the two flags and the token, mounted read-only from the Secret <code>kubeassistant-homeassistant</code>. Create a long-lived access token in Home Assistant under your profile, Security, then:</p>
 <pre><code>kubectl -n kubeassistant create secret generic kubeassistant-homeassistant \
     --from-file=token=./homeassistant-token
-kubectl apply --server-side -k https://github.com/taumatix/kubeassistant//config/mirror?ref=v0.1.0</code></pre>
+kubectl apply --server-side -k https://github.com/taumatix/kubeassistant//config/mirror?ref=v0.2.0</code></pre>
     <p>The pods do not start without that Secret. Point <code>--ha-url</code> at your Home Assistant in an overlay, as for the broker (<a href="/install/">Install</a>); the default is <code>http://homeassistant.homeassistant.svc:8123</code>. Only the leader holds the connection.</p>
 
     <h2 id="mirror">Mirror devices</h2>

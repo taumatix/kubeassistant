@@ -244,7 +244,7 @@ func TestEveryGeneratedCRDIsInstalled(t *testing.T) {
 
 func TestTheInstallPinsTheRelease(t *testing.T) {
 	container := operatorDeployment(t).Spec.Template.Spec.Containers[0]
-	assert.Equal(t, "ghcr.io/taumatix/kubeassistant:v0.1.0", container.Image)
+	assert.Equal(t, "ghcr.io/taumatix/kubeassistant:v0.2.0", container.Image)
 }
 
 func TestADrainNeverTakesBothReplicas(t *testing.T) {

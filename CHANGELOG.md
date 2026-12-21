@@ -7,6 +7,8 @@ beta: until 1.0 a change that cannot be additive is listed under "Changed"
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
 ### Changed
 
 - **A change to a target wakes only the bindings that select it.** Any change to a Deployment, say, reconciled every binding of that kind in its namespace, and each listed its targets and published every device again. A binding is now reconciled only when its label selector matches the object, whatever the object's labels were before the change. A binding with a selector that does not parse is still reconciled, so its status says so.
