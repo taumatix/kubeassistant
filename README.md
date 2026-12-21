@@ -446,8 +446,9 @@ and the `RuntimeDefault` seccomp profile; the namespace enforces the
 `restricted` Pod Security profile. Logs are JSON; `--zap-devel` switches to
 readable text.
 
-**The `v0.2.0` image cannot be pulled yet** (checked 2026-12-21: the registry refuses an
-anonymous pull, so the package is not public), and the Deployment cannot pull it. Until it is, build the image from the tag for your
+**There is no `v0.2.0` image yet** (checked 2026-12-21: the release workflow's push to
+`ghcr.io` was refused with `permission_denied: read_package`, so none was published), and the
+Deployment cannot pull one. Until there is, build the image from the tag for your
 cluster's architecture, push it to a registry you control, and point your overlay
 at it with `images:`.
 

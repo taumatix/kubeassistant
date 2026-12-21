@@ -221,3 +221,13 @@ load-dependent. The leaked-goroutine dump above the assertion in the failing out
 renewal still running when the test ends; I have not looked at whether it matters. Quiesce the operator before
 `forget` (stop the manager, or wait for the state to stop changing), or have the test assert only what it owns, and run it
 with `-count=30` to show the flake is gone. **Blocked by:** nothing.
+
+## 8. Publish the container image
+
+The release workflow's `Build and push` step failed on the v0.2.0 tag with `failed to push ghcr.io/taumatix/kubeassistant:0.2.0:
+denied: permission_denied: read_package`, so no image was published (and the README had said the same of v0.1.0 since 2026-12-10). The
+workflow's token cannot read the existing package, which happens when the package is not connected to this repository.
+In GitHub's package settings give the repository write access under "Manage Actions access", and make the package public
+(GitHub offers no API for either). Then re-run the failed `release` workflow for v0.2.0, check an anonymous pull of the tag, and
+take the "no image" paragraph out of the README and the install page. The `verify` job that follows the push has never run.
+**Blocked by:** a person with admin on the package.
