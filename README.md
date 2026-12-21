@@ -439,22 +439,22 @@ For mirroring:
 
 `config/default` installs the operator into the namespace `kubeassistant`: the
 CRDs, a ServiceAccount, the ClusterRole and its binding, a Role for the leader
-election Lease, a two-replica Deployment of `ghcr.io/taumatix/kubeassistant:v0.1.0`,
+election Lease, a two-replica Deployment of `ghcr.io/taumatix/kubeassistant:v0.2.0`,
 and a PodDisruptionBudget that keeps one replica up through a node drain. The
 pod runs non-root, with a read-only root filesystem, every capability dropped
 and the `RuntimeDefault` seccomp profile; the namespace enforces the
 `restricted` Pod Security profile. Logs are JSON; `--zap-devel` switches to
 readable text.
 
-**The `v0.1.0` image is not published yet** (checked 2026-12-10), so the
-Deployment cannot pull it. Until it is, build the image from the tag for your
+**The `v0.2.0` image cannot be pulled yet** (checked 2026-12-21: the registry refuses an
+anonymous pull, so the package is not public), and the Deployment cannot pull it. Until it is, build the image from the tag for your
 cluster's architecture, push it to a registry you control, and point your overlay
 at it with `images:`.
 
 ```console
-$ git clone --branch v0.1.0 https://github.com/taumatix/kubeassistant
-$ docker build -t registry.example.com/kubeassistant:v0.1.0 kubeassistant
-$ docker push registry.example.com/kubeassistant:v0.1.0
+$ git clone --branch v0.2.0 https://github.com/taumatix/kubeassistant
+$ docker build -t registry.example.com/kubeassistant:v0.2.0 kubeassistant
+$ docker push registry.example.com/kubeassistant:v0.2.0
 ```
 
 1. Create the namespace and, if the broker needs them, the broker credentials.
@@ -474,7 +474,7 @@ $ docker push registry.example.com/kubeassistant:v0.1.0
    kind: Kustomization
    resources:
    # config/mirror instead of config/default turns mirroring on
-   - https://github.com/taumatix/kubeassistant//config/default?ref=v0.1.0
+   - https://github.com/taumatix/kubeassistant//config/default?ref=v0.2.0
    patches:
    - target: {kind: Deployment, name: kubeassistant}
      patch: |-

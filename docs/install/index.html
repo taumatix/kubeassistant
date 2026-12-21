@@ -62,11 +62,11 @@
   <div class="content">
     <p class="status status-beta"><b>Beta.</b> The CRDs are <code>v1</code>, but until 1.0 a change that cannot be additive is named in the <a href="https://github.com/taumatix/kubeassistant/blob/main/CHANGELOG.md">changelog</a>. <a href="/stability/">What that means</a>.</p>
     <h2 id="what-you-get">What it installs</h2>
-    <p><code>config/default</code> installs the operator into the namespace <code>kubeassistant</code>: the CRDs, a ServiceAccount, the ClusterRole and its binding, a Role for the leader election Lease, a two-replica Deployment of <code>ghcr.io/taumatix/kubeassistant:v0.1.0</code>, and a PodDisruptionBudget that keeps one replica up through a node drain. The pod runs non-root, with a read-only root filesystem, every capability dropped and the <code>RuntimeDefault</code> seccomp profile; the namespace enforces the <code>restricted</code> Pod Security profile. Logs are JSON; <code>--zap-devel</code> switches to readable text.</p>
-    <p><b>The <code>v0.1.0</code> image is not published yet</b> (checked 2026-12-10), so the Deployment cannot pull it. Until it is, build the image from the tag for your cluster's architecture, push it to a registry you control, and point your overlay at it with <code>images:</code>.</p>
-<pre><code>git clone --branch v0.1.0 https://github.com/taumatix/kubeassistant
-docker build -t registry.example.com/kubeassistant:v0.1.0 kubeassistant
-docker push registry.example.com/kubeassistant:v0.1.0</code></pre>
+    <p><code>config/default</code> installs the operator into the namespace <code>kubeassistant</code>: the CRDs, a ServiceAccount, the ClusterRole and its binding, a Role for the leader election Lease, a two-replica Deployment of <code>ghcr.io/taumatix/kubeassistant:v0.2.0</code>, and a PodDisruptionBudget that keeps one replica up through a node drain. The pod runs non-root, with a read-only root filesystem, every capability dropped and the <code>RuntimeDefault</code> seccomp profile; the namespace enforces the <code>restricted</code> Pod Security profile. Logs are JSON; <code>--zap-devel</code> switches to readable text.</p>
+    <p><b>The <code>v0.2.0</code> image cannot be pulled yet</b> (checked 2026-12-21: the registry refuses an anonymous pull, so the package is not public), and the Deployment cannot pull it. Until it is, build the image from the tag for your cluster's architecture, push it to a registry you control, and point your overlay at it with <code>images:</code>.</p>
+<pre><code>git clone --branch v0.2.0 https://github.com/taumatix/kubeassistant
+docker build -t registry.example.com/kubeassistant:v0.2.0 kubeassistant
+docker push registry.example.com/kubeassistant:v0.2.0</code></pre>
     <p>You need an MQTT broker that Home Assistant's <a href="https://www.home-assistant.io/integrations/mqtt/">MQTT integration</a> is connected to. The operator publishes Home Assistant's discovery messages to it.</p>
 
     <h2 id="steps">Steps</h2>
@@ -79,7 +79,7 @@ kubectl -n kubeassistant create secret generic kubeassistant-broker \
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
-- https://github.com/taumatix/kubeassistant//config/default?ref=v0.1.0
+- https://github.com/taumatix/kubeassistant//config/default?ref=v0.2.0
 patches:
 - target: {kind: Deployment, name: kubeassistant}
   patch: |-
@@ -88,7 +88,7 @@ patches:
       value: --broker=mqtts://mosquitto.example:8883</code></pre>
     <p><b>3.</b> Install, then grant the kinds you want to expose (see <a href="/security/">Security</a>). The sample grants Deployments in the namespace <code>home</code>:</p>
 <pre><code>kubectl apply --server-side -k my-kubeassistant
-kubectl apply --server-side -f https://raw.githubusercontent.com/taumatix/kubeassistant/v0.1.0/config/samples/target_rbac.yaml</code></pre>
+kubectl apply --server-side -f https://raw.githubusercontent.com/taumatix/kubeassistant/v0.2.0/config/samples/target_rbac.yaml</code></pre>
     <p><b>4.</b> Create a <a href="/bindings/">binding</a>. <code>config/samples/devicebinding.yaml</code> binds Deployments labelled <code>tier: media</code> in the namespace <code>home</code>.</p>
 
     <h2 id="from-source">Running from a checkout</h2>

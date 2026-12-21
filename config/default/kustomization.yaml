@@ -12,7 +12,7 @@ resources:
 - ../crd
 - ../rbac
 - ../manager
-# The beta release. The image is public.
+# The beta release. See the README, "Install", for whether its image can be pulled.
 images:
 - name: ghcr.io/taumatix/kubeassistant
-  newTag: v0.1.0
+  newTag: v0.2.0
